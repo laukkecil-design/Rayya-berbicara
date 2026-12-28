@@ -210,6 +210,22 @@ const gltf=await new GLTFLoader().parseAsync(bongkar(bytes),'');
 const tokoh=new T.Group();tokoh.add(gltf.scene);scene.add(tokoh);
 const bone={},mats={},meshes=[];
 gltf.scene.traverse(o=>{if(o.isBone)bone[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;meshes.push(o);mats[o.material.name]=o.material;o.material.side=T.DoubleSide}});
+/* sendi dada tambahan: punggung bisa melengkung, tidak menekuk seperti balok */
+{tokoh.updateMatrixWorld(true);const sk0=meshes[0].skeleton,ib=sk0.bones.indexOf(bone.badan),ik=sk0.bones.indexOf(bone.kepala);
+  const ikat=i=>sk0.boneInverses[i].clone().invert(),p0=new T.Vector3().setFromMatrixPosition(ikat(ib)),p1=new T.Vector3().setFromMatrixPosition(ikat(ik));
+  const tengah=p0.clone().lerp(p1,.42),dada=new T.Bone();dada.name='dada';dada.position.copy(tengah.clone().applyMatrix4(sk0.boneInverses[ib]));bone.badan.add(dada);
+  const duniaIkat=ikat(ib).multiply(new T.Matrix4().makeTranslation(dada.position.x,dada.position.y,dada.position.z));
+  for(const c of [...bone.badan.children])if(c.isBone&&c!==dada){bone.badan.updateMatrixWorld(true);dada.updateMatrixWorld(true);dada.attach(c)}
+  const skBaru=new T.Skeleton([...sk0.bones,dada],[...sk0.boneInverses.map(m=>m.clone()),duniaIkat.invert()]),id=sk0.bones.length,bawah=p0.y+(p1.y-p0.y)*.15,atas=p0.y+(p1.y-p0.y)*.7,v=new T.Vector3(),sudah=new Set();
+  for(const o of meshes){const g_=o.geometry;
+    if(!sudah.has(g_)){sudah.add(g_);const si=g_.attributes.skinIndex,sw=g_.attributes.skinWeight,pos=g_.attributes.position,n=pos.count,I=new Uint16Array(n*4),W=new Float32Array(n*4);
+      for(let i=0;i<n;i++){for(let c=0;c<4;c++){I[i*4+c]=si.getComponent(i,c);W[i*4+c]=sw.getComponent(i,c)}
+        const y=v.fromBufferAttribute(pos,i).applyMatrix4(o.bindMatrix).y,k=max(0,min(1,(y-bawah)/(atas-bawah))),f=k*k*(3-2*k);if(!f)continue;
+        for(let c=0;c<4;c++)if(I[i*4+c]===ib&&W[i*4+c]>0){let kosong=-1;for(let d=0;d<4;d++)if(W[i*4+d]===0){kosong=d;break}
+          if(kosong>=0){I[i*4+kosong]=id;W[i*4+kosong]=W[i*4+c]*f;W[i*4+c]*=1-f}else if(f>.5)I[i*4+c]=id;break}}
+      g_.setAttribute('skinIndex',new T.BufferAttribute(I,4));g_.setAttribute('skinWeight',new T.BufferAttribute(W,4))}
+    o.bind(skBaru,o.bindMatrix)}
+  bone.dada=dada;tokoh.updateMatrixWorld(true)}
 tokoh.updateMatrixWorld(true);
 /* diam: simpan arah induk dalam ruang dunia supaya putaran bisa ditulis pada sumbu dunia */
 const rest={};for(const n in bone){const b=bone[n],p=new T.Quaternion();b.parent.getWorldQuaternion(p);rest[n]={q:b.quaternion.clone(),p,y:b.position.y}}
@@ -721,7 +737,7 @@ for(const k of ['L','R']){const bahu=bone['lengan_'+k].getWorldPosition(V3()),si
   const sendi=new T.Mesh(new T.SphereGeometry(H*.027,14,10),bahanKain);sendi.position.copy(siku);lenganPanjang.push(tempel(sendi,'siku_'+k))}
 const pinggang=bone.paha_L.getWorldPosition(V3()),lutut=bone.lutut_L.getWorldPosition(V3());
 const rok=new T.Mesh(new T.LatheGeometry([[.088,0],[.094,.1],[.1,.2],[.098,.25],[.085,.29]].map(([r,y])=>new T.Vector2(r*H,y*H)),36),bahanRok);rok.position.set(0,H*.07,pinggang.z);rok.scale.set(1.1,(pinggang.y+H*.04-H*.07)/(H*.29),.85);tempel(rok,'pinggul');
-const tali=new T.Mesh(new T.TorusGeometry(H*.098,H*.006,8,48),bahanTas);tali.position.set(0,H*.47,pinggang.z);tali.scale.set(1,1.32,.82);tali.rotation.z=.62;tempel(tali,'badan');
+const tali=new T.Mesh(new T.TorusGeometry(H*.098,H*.006,8,48),bahanTas);tali.position.set(0,H*.47,pinggang.z);tali.scale.set(1,1.32,.82);tali.rotation.z=.62;tempel(tali,'dada');
 const tas=new T.Mesh(new RoundedBoxGeometry(H*.085,H*.065,H*.035,3,H*.012),bahanTas);tas.position.set(H*.1,H*.38,H*.075);tas.rotation.y=.35;tempel(tas,'badan');
 {const g=new T.Group(),b=(r,w,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,12,8),new T.MeshStandardMaterial({color:w,roughness:.6}));m.position.set(x,y,z);g.add(m)};
   for(const [x,y,z] of [[-.09,.79,.02],[.02,.815,.03],[.1,.785,.01]]){for(let j=0;j<5;j++)b(H*.014,'#fff6e0',x+sin(j*1.257)*H*.016,y*H/1+Math.cos(j*1.257)*H*.016,z);b(H*.009,'#f0b429',x,y*H,z+H*.012)}
@@ -784,7 +800,7 @@ R.setAnimationLoop(now=>{
   if(main)main.tick(now,dt);
   const p=aksi?tAksi/dAksi:0,e=aksi?halus(min(1,tAksi*3.5,(dAksi-tAksi)*3.5)):0;
   const napas=sin(t*2.1),geser=sin(t*.8)+sin(t*.37)*.5;
-  const q={z:0,kx:napas*.012+sin(t*.53)*.025,ky:sin(t*.43)*.09+sin(t*.17)*.06,kz:-geser*.022,bx:napas*.014,by:sin(t*.31)*.04,bz:geser*.022,
+  const q={z:0,dx:napas*.012,dy:0,dz:0,gy:0,gz:0,kx:napas*.012+sin(t*.53)*.025,ky:sin(t*.43)*.09+sin(t*.17)*.06,kz:-geser*.022,bx:napas*.014,by:sin(t*.31)*.04,bz:geser*.022,
     x:geser*.008*H,y:napas*.0015*H,ry:0,
     aLx:sin(t*.9)*.03,aLz:-.03-napas*.018,aRx:-sin(t*.9)*.03,aRz:.03+napas*.018,
     sLx:-.16-napas*.03,sLz:0,sRx:-.16-napas*.03,sRz:0,
@@ -807,19 +823,24 @@ R.setAnimationLoop(now=>{
   if(aksi==='elus'){rasa=tAksi>.5?'cinta':'';pejam=ceria=true;q.kz=sin(t*3.2)*.2*e;q.kx=(.1+sin(t*6.4)*.03)*e;q.bz=sin(t*3.2-.7)*.07*e;q.x=sin(t*3.2)*.012*H*e;
     q.aLx=q.aRx=.35*e;q.aLz=.12*e;q.aRz=-.12*e;q.y+=.008*H*e}
   if(aksi==='lambai'){ceria=true;q.aRz=2.45*e;q.sRx=0;q.sRz=(.45+sin(t*10)*.45)*e;q.kz=-.1*e;q.bz=.06*e;q.aLz=-.12*e;q.y+=abs(sin(t*5))*.008*H*e}
-  if(aksi==='geli'){rasa='tawa';ceria=true;const hk=sin(t*13),gel=sin(t*6.5);
-    if(gelak<=1){ /* cekikikan: bahu naik, tangan menutup mulut, badan meliuk */
-      q.aLx=q.aRx=-.95*e;q.aLz=.2*e;q.aRz=-.2*e;q.sLx=q.sRx=-2.15*e;q.sLz=.45*e;q.sRz=-.45*e;q.kz=sin(t*5)*.24*e;q.kx=.14*e;q.by=sin(t*5-.6)*.3*e;q.bz=sin(t*5)*.09*e;q.ry=sin(t*5-1)*.3*e;
-      q.pLz=.1*e;q.pRz=-.1*e;q.lL=(.25+max(0,gel)*.3)*e;q.lR=(.25+max(0,-gel)*.3)*e;q.y+=(abs(hk)*.01-.012)*H*e;m=(.3+abs(sin(t*13))*.35)*e}
-    else if(gelak===2){ /* terpingkal: pegang perut, angkat lutut bergantian */
-      const dongak=max(0,sin(tAksi*4-1));q.bx=(.45-.65*dongak+hk*.05)*e;q.kx=(.12-.5*dongak)*e;q.kz=gel*.25*e;q.bz=gel*.16*e;q.x=sin(t*3)*.05*H*e;q.ry=sin(t*3)*.4*e;
-      q.aLx=q.aRx=-.35*e;q.aLz=.3*e;q.aRz=-.3*e;q.sLx=q.sRx=(-1.45+hk*.15)*e;q.sLz=.6*e;q.sRz=-.6*e;
-      const ki=max(0,gel),ka=max(0,-gel);q.pLx=-.95*ki*e;q.pRx=-.95*ka*e;q.lL=(1.4*ki+.2)*e;q.lR=(1.4*ka+.2)*e;q.y+=(abs(hk)*.02-.025)*H*e;m=(.6+abs(sin(t*11))*.4)*e}
-    else{ /* jatuh terduduk, kaki menendang-nendang udara */
-      const jatuh=halus(max(0,min(1,(tAksi-.35)/.3)))*e,tendangan=sin(t*11);
-      q.y+=(lonceng(tAksi/.4)*.08-jatuh*.27)*H;q.pLx=(-1.45+tendangan*.35)*jatuh;q.pRx=(-1.45-tendangan*.35)*jatuh;q.pLz=-.25*jatuh;q.pRz=.25*jatuh;q.lL=(.5-tendangan*.45)*jatuh;q.lR=(.5+tendangan*.45)*jatuh;
-      q.bx=(-.28+hk*.06)*e;q.kx=(-.25+sin(t*13-1)*.08)*e;q.kz=sin(t*7)*.25*e;q.bz=sin(t*7-.7)*.15*e;q.ry=sin(t*2.4)*.45*e;
-      q.aLz=(-1.1-hk*.35)*e;q.aRz=(1.1-hk*.35)*e;q.aLx=q.aRx=-.3*e;q.sLx=q.sRx=-.9*e;m=(.7+abs(sin(t*12))*.3)*e}}
+  if(aksi==='geli'){rasa='tawa';ceria=true;
+    /* denyut tawa membulat dan goyangan bergelombang: pinggul, lalu dada, kepala, lengan */
+    const f=tAksi*8.5,ha=Math.pow(.5+.5*sin(f),2),g1=sin(tAksi*4.6),g2=sin(tAksi*4.6-.9),g3=sin(tAksi*4.6-1.8),g4=sin(tAksi*4.6-2.6),l1=sin(tAksi*3.1),l2=sin(tAksi*3.1-1.1);
+    if(gelak<=1){ /* cekikikan */
+      q.x=g1*.028*H*e;q.gz=g1*.12*e;q.bz=-g2*.13*e;q.dz=-g3*.14*e;q.kz=g4*.22*e;q.gy=l1*.18*e;q.dy=-l2*.3*e;q.ky+=-l2*.2*e;q.ry=l1*.22*e;
+      q.bx=(.08+ha*.1)*e;q.dx=(.05+ha*.12)*e;q.kx=(.12-ha*.14)*e;
+      q.aLx=(-.85-g3*.14)*e;q.aRx=(-.85+g3*.14)*e;q.aLz=(.16+g2*.14-ha*.1)*e;q.aRz=(-.16+g2*.14+ha*.1)*e;q.sLx=(-2+ha*.3+g4*.15)*e;q.sRx=(-2+ha*.3-g4*.15)*e;q.sLz=(.42+g4*.12)*e;q.sRz=(-.42+g4*.12)*e;
+      q.lL=(.22+max(0,g1)*.42)*e;q.lR=(.22+max(0,-g1)*.42)*e;q.pLx=-q.lL*.45;q.pRx=-q.lR*.45;q.pLz=g1*.07*e;q.pRz=g1*.07*e;m=(.3+ha*.45)*e}
+    else if(gelak===2){ /* terpingkal: membungkuk lalu mendongak */
+      const s1=sin(tAksi*3.6),s2=sin(tAksi*3.6-.7),s3=sin(tAksi*3.6-1.4);
+      q.bx=(.16+s1*.3+ha*.07)*e;q.dx=(.1+s2*.32+ha*.09)*e;q.kx=(-.05+s3*.3-ha*.1)*e;q.gz=l1*.14*e;q.bz=-l2*.14*e;q.dz=-sin(tAksi*3.1-2)*.15*e;q.kz=sin(tAksi*3.1-2.6)*.24*e;q.x=l1*.045*H*e;q.ry=l2*.35*e;q.dy=l1*.2*e;
+      q.aLx=(-.45+s2*.28)*e;q.aRx=(-.45-s2*.1+s3*.18)*e;q.aLz=(.2-max(0,-s2)*.9)*e;q.aRz=(-.3+l2*.14)*e;q.sLx=(-1.35+s3*.45+ha*.15)*e;q.sRx=(-1.45+ha*.25)*e;q.sLz=(.45+s3*.2)*e;q.sRz=(-.6+l1*.15)*e;
+      const ki=halus(max(0,l1)),ka=halus(max(0,-l1));q.pLx=-(.12+ki*.85)*e;q.pRx=-(.12+ka*.85)*e;q.lL=(.25+ki*1.25)*e;q.lR=(.25+ka*1.25)*e;q.y+=ha*.012*H*e;m=(.55+ha*.45)*e}
+    else{ /* jatuh terduduk, berguling ke kiri kanan, kaki mengayuh */
+      const jatuh=halus(max(0,min(1,(tAksi-.3)/.55)))*e,ka1=sin(tAksi*7),ka2=sin(tAksi*7-1.3);
+      q.y+=(lonceng(tAksi/.45)*.07-jatuh*.27)*H;q.pLx=(-1.4+ka1*.4)*jatuh;q.pRx=(-1.4-ka1*.4)*jatuh;q.pLz=(-.24+l1*.1)*jatuh;q.pRz=(.24+l1*.1)*jatuh;q.lL=(.6-ka2*.55)*jatuh;q.lR=(.6+ka2*.55)*jatuh;
+      q.bx=(-.14+sin(tAksi*3.6)*.13+ha*.06)*e;q.dx=(-.1+sin(tAksi*3.6-.8)*.17+ha*.08)*e;q.kx=(-.16+sin(tAksi*3.6-1.7)*.2)*e;q.bz=l1*.2*e;q.dz=sin(tAksi*3.1-.8)*.18*e;q.kz=sin(tAksi*3.1-1.8)*.26*e;q.gz=-l1*.08*e;q.ry=l2*.4*e;q.x=l1*.04*H*e;
+      q.aLz=(-.95+sin(tAksi*5)*.45)*e;q.aRz=(.95+sin(tAksi*5-1.6)*.45)*e;q.aLx=(-.35+Math.cos(tAksi*5)*.35)*e;q.aRx=(-.35+Math.cos(tAksi*5-1.6)*.35)*e;q.sLx=(-.75+sin(tAksi*5-1)*.45)*e;q.sRx=(-.75+sin(tAksi*5-2.6)*.45)*e;m=(.65+ha*.35)*e}}
   if(aksi==='pusing'){rasa='pusing';const u=tAksi*5.5;q.kz=sin(u)*.3*e;q.kx=Math.cos(u)*.18*e;q.bz=sin(u-.6)*.17*e;q.bx=Math.cos(u-.6)*.1*e;q.x=sin(u-1)*.05*H*e;q.ry=sin(u*.5)*.25*e;
     q.aLz=-(.55+sin(u)*.3)*e;q.aRz=(.55-sin(u)*.3)*e;q.sLx=q.sRx=-.3*e;q.pLz=sin(u-1.4)*.08*e;q.pRz=q.pLz;
     if(random()<dt*7)hambur(['⭐','💫'],1,'kepala',.16)}
@@ -842,17 +863,28 @@ R.setAnimationLoop(now=>{
   else if(aksi==='makan'){m=.9*halus(tAksi/.6);q.kx=-.08;q.aRx=-.7*e;q.sRx=-2*e}
   if(aksi==='geleng'){q.ky=sin(t*11)*.45*e;q.by=sin(t*11-.9)*.08*e}
   if(aksi==='mandi'){ceria=true;pejam=true;q.aLx=q.aRx=-.9*e;q.aLz=.3*e;q.aRz=-.3*e;q.sLx=(-1.5+sin(t*8)*.45)*e;q.sRx=(-1.5-sin(t*8)*.45)*e;q.kz=sin(t*3.5)*.13;q.by=sin(t*4)*.12*e;q.bz=sin(t*3.5-.6)*.05}
-  if(aksi==='joget'){ceria=true;const b=t*PI*1.9,g_=gaya(),hentak=abs(sin(b));
+  if(aksi==='joget'){ceria=true;
+    /* irama dua ketuk; tiap bagian tubuh tertinggal sedikit dari bagian di bawahnya */
+    const b=tAksi*PI*1.7,g_=gaya(),o=d=>sin(b-d),k2=d=>sin(b*2-d),o2=d=>sin(b*.5-d),pantul=.5-.5*Math.cos(b*2);
     if(g_===0){ /* goyang ayam */
-      const kepak=abs(sin(b*1.5));q.aLz=(-.35-kepak*.85)*e;q.aRz=(.35+kepak*.85)*e;q.sLx=q.sRx=-.2*e;q.sLz=2.1*e;q.sRz=-2.1*e;q.kx=sin(b*2)*.22*e;q.bx=.22*e;q.lL=q.lR=(.35+hentak*.35)*e;q.pLx=q.pRx=-.25*e;q.pLz=-.15*e;q.pRz=.15*e;q.y+=(-.03-hentak*.02)*H*e;q.ry=sin(b*.5)*.5*e;m=hentak*.7}
+      const kepak=k2(0),kepak2=k2(.9);q.aLz=(-.75-kepak*.42)*e;q.aRz=(.75+kepak*.42)*e;q.aLx=(.12+k2(1.6)*.25)*e;q.aRx=q.aLx;q.sLz=(1.95+kepak2*.3)*e;q.sRz=(-1.95-kepak2*.3)*e;q.sLx=q.sRx=-.3*e;
+      q.gz=o(0)*.14*e;q.bz=-o(.6)*.08*e;q.dz=-o(1.2)*.1*e;q.x=o(0)*.035*H*e;q.bx=(.14+k2(.4)*.07)*e;q.dx=(.06+k2(1)*.12)*e;q.kx=k2(1.8)*.22*e;q.ky=o2(.5)*.3*e;q.ry=o2(0)*.45*e;
+      q.lL=(.38+pantul*.3+max(0,o(0))*.15)*e;q.lR=(.38+pantul*.3+max(0,-o(0))*.15)*e;q.pLx=-q.lL*.5;q.pRx=-q.lR*.5;q.pLz=-.14*e;q.pRz=.14*e;m=(.25+.45*max(0,k2(0)))*e}
     else if(g_===1){ /* goyang pinggul */
-      const p_=sin(b*1.1);q.x=p_*.07*H*e;q.bz=-p_*.22*e;q.kz=p_*.25*e;q.pLz=q.pRz=p_*.14*e;q.aLx=-.9*e;q.aRx=-.9*e;q.sLx=q.sRx=-1.2*e;q.aLz=(-.3+p_*.35)*e;q.aRz=(.3+p_*.35)*e;q.by=sin(b*.55)*.35*e;q.lL=(.2+max(0,p_)*.4)*e;q.lR=(.2+max(0,-p_)*.4)*e;q.y+=-.02*H*e}
-    else if(g_===2){ /* gelombang tangan */
-      const o_=t*5;q.aLz=(-1.35-sin(o_)*.35)*e;q.aRz=(1.35+sin(o_-2.2)*.35)*e;q.sLz=sin(o_-1.1)*.8*e;q.sRz=sin(o_-3.3)*.8*e;q.sLx=q.sRx=-.1*e;q.bz=sin(o_-1.6)*.1*e;q.kz=sin(o_-2.2)*.14*e;q.x=sin(o_*.5)*.035*H*e;q.lL=q.lR=(.2+abs(sin(o_*.5))*.25)*e;q.pLx=q.pRx=-.12*e}
-    else if(g_===3){ /* putar-putar */
-      putar=halus(min(1,(tAksi%2.8)/2.6))*PI*4;q.aLz=-2.5*e;q.aRz=2.5*e;q.sLz=(-.5+sin(b)*.3)*e;q.sRz=(.5-sin(b)*.3)*e;q.y+=hentak*.06*H*e;q.lL=q.lR=(1-hentak)*.4*e;q.kz=sin(b)*.2*e;m=.4}
-    else{ /* dab bergantian */
-      const d=Math.floor(t*1.7)%2?1:-1,naik=d>0?'R':'L',tekuk=d>0?'L':'R';q['a'+naik+'z']=d*2.0*e;q['s'+naik+'x']=0;q['a'+tekuk+'x']=-1.5*e;q['a'+tekuk+'z']=-d*.2*e;q['s'+tekuk+'x']=-1.2*e;q['s'+tekuk+'z']=d*1.3*e;q.kx=.35*e;q.ky=-d*.45*e;q.kz=d*.2*e;q.bz=-d*.15*e;q.pLz=-.2*e;q.pRz=.2*e;q.y+=hentak*.015*H*e}}
+      q.x=o(0)*.065*H*e;q.gz=o(.2)*.2*e;q.gy=o2(0)*.22*e;q.bz=-o(.5)*.16*e;q.dz=-o(1.1)*.17*e;q.kz=o(1.8)*.2*e;q.dy=-o2(.7)*.34*e;q.ky=o2(1.4)*.28*e;q.ry=o2(0)*.24*e;q.dx=k2(1)*.06*e;q.kx=k2(1.8)*.09*e;
+      q.aLx=(-.6+o(1.4)*.4)*e;q.aRx=(-.6-o(1.4)*.4)*e;q.aLz=(-.3+o(1.9)*.28)*e;q.aRz=(.3+o(1.9)*.28)*e;q.sLx=(-1.25+o(2.3)*.4)*e;q.sRx=(-1.25-o(2.3)*.4)*e;q.sLz=o(2.8)*.25*e;q.sRz=o(2.8)*.25*e;
+      q.pLz=o(0)*.11*e;q.pRz=o(0)*.11*e;q.lL=(.16+max(0,o(.3))*.5)*e;q.lR=(.16+max(0,-o(.3))*.5)*e;q.pLx=-q.lL*.45;q.pRx=-q.lR*.45}
+    else if(g_===2){ /* gelombang tangan: merambat dari satu ujung ke ujung lain */
+      q.aLz=(-1.3-o(0)*.38)*e;q.sLz=-o(.9)*.75*e;q.dz=o(1.8)*.15*e;q.kz=o(2.4)*.14*e;q.aRz=(1.3+o(2.9)*.38)*e;q.sRz=o(3.8)*.75*e;q.sLx=q.sRx=-.12*e;q.aLx=-o(.4)*.18*e;q.aRx=-o(3.3)*.18*e;
+      q.bz=o(1.2)*.09*e;q.gz=-o(1.2)*.1*e;q.x=o2(.3)*.05*H*e;q.ky=-o2(1)*.35*e;q.by=o2(.5)*.22*e;q.ry=o2(0)*.3*e;q.lL=(.2+pantul*.22)*e;q.lR=q.lL;q.pLx=q.pRx=-q.lL*.5;q.pLz=-.08*e;q.pRz=.08*e}
+    else if(g_===3){ /* putar sambil mengayun tangan */
+      putar=halus(min(1,(tAksi%2.8)/2.7))*PI*4;q.aLz=(-2.15-o(0)*.35)*e;q.aRz=(2.15-o(.8)*.35)*e;q.aLx=o(1.2)*.3*e;q.aRx=-o(1.2)*.3*e;q.sLz=(-.55-o(1.5)*.4)*e;q.sRz=(.55-o(2.3)*.4)*e;
+      q.bz=o(0)*.1*e;q.dz=o(.7)*.14*e;q.kz=o(1.4)*.18*e;q.dx=-.1*e;q.kx=-.12*e;q.lL=(.18+pantul*.3)*e;q.lR=q.lL;q.pLx=q.pRx=-q.lL*.5;m=.4*e}
+    else{ /* dab bergantian, masuk dan keluar dengan ayunan */
+      const d=Math.tanh(sin(tAksi*PI*1.25)*3.2),kn=(1+d)/2,kr=1-kn,c=(a,z)=>a*kr+z*kn,ay=o(0)*.06;
+      q.aRz=c(.2,2.05)*e+ay;q.sRx=c(-1.2,0)*e;q.aRx=c(-1.45,0)*e;q.sRz=c(-1.3,0)*e;
+      q.aLz=c(-2.05,-.2)*e+ay;q.sLx=c(0,-1.2)*e;q.aLx=c(0,-1.45)*e;q.sLz=c(0,1.3)*e;
+      q.kx=(.32+k2(.8)*.06)*e*abs(d);q.ky=-d*.45*e;q.kz=d*.22*e;q.dz=-d*.14*e;q.bz=-d*.07*e;q.gz=d*.12*e;q.x=-d*.035*H*e;q.pLz=-.17*e;q.pRz=.17*e;q.lL=(.14+pantul*.18+max(0,d)*.25)*e;q.lR=(.14+pantul*.18+max(0,-d)*.25)*e;q.pLx=-q.lL*.45;q.pRx=-q.lR*.45}}
   if(tidur){pejam=true;ceria=false;m=0;for(const k in q)q[k]=0;q.kx=sin(t*1.3)*.025;q.kz=rebah?0:.12;q.aLz=-.02;q.aRz=.02;
     ubah.z=(ubah.z||0)+dt;if(ubah.z>1){ubah.z=0;ubah({energi:3});terbang('💤',stage.clientWidth*.22,stage.clientHeight*.4,stage.clientWidth*.34,stage.clientHeight*.2,1600)}}
   if(gaya()!==gayaLalu){gayaLalu=gaya();if(gayaLalu>=0){say(GAYA[gayaLalu][0]);hambur([GAYA[gayaLalu][1],'🎵'],6,'kepala',.1);if(gayaLalu===0)for(let i=0;i<5;i++)suku(700,520,1500,.09,i*.22,.5)}}
@@ -860,9 +892,9 @@ R.setAnimationLoop(now=>{
   if(rebah!==pegasRebah){pegasRebah=rebah;for(const k in q){posP[k]=q[k];vel[k]=0}}
   for(let n=0,h_=dt/3;n<3;n++)for(const k in q){if(!(k in posP)){posP[k]=q[k];vel[k]=0}
     const w=LAJU[k]||(k[0]==='s'?15:k[0]==='a'?18:k[0]==='k'?13:k[0]==='b'?16:21);
-    vel[k]+=(w*w*(q[k]-posP[k])-2*.82*w*vel[k])*h_;posP[k]+=vel[k]*h_}
+    const lentur=aksi==='geli'||aksi==='joget',w2=lentur?w*.85:w;vel[k]+=(w2*w2*(q[k]-posP[k])-2*(lentur?.62:.82)*w2*vel[k])*h_;posP[k]+=vel[k]*h_}
   for(const k in q)q[k]=posP[k];
-  pose('kepala',q.kx,q.ky,q.kz);pose('badan',q.bx,q.by,q.bz);
+  pose('kepala',q.kx,q.ky,q.kz);pose('badan',q.bx*.45,q.by*.4,q.bz*.45);pose('dada',q.bx*.55+q.dx,q.by*.6+q.dy,q.bz*.55+q.dz);pose('pinggul',0,q.gy,q.gz);
   for(const k of ['L','R']){pose('lengan_'+k,q['a'+k+'x'],0,q['a'+k+'z'],lurus[k]);pose('siku_'+k,q['s'+k+'x'],0,q['s'+k+'z']);pose('paha_'+k,q['p'+k+'x'],0,q['p'+k+'z']);pose('lutut_'+k,q['l'+k])}
   if(rebah){tokoh.position.set(H*.52,H*.36,0);tokoh.rotation.set(0,0,PI/2);selimut.scale.z=1+sin(t*1.3)*.08}else{tokoh.position.set(q.x,0,q.z);tokoh.rotation.set(0,q.ry+putar,0);
     const duduk=aksi==='geli'&&gelak>=3;let tapakY=q.y;
@@ -889,7 +921,7 @@ $('suara').addEventListener('click',()=>{if(S.suara){nada(520,780,.2,0,'triangle
 say('Halo! Aku Rayya. Sentuh aku, atau tahan 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
-window.__neng={kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
+window.__neng={bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
 </script>
 </body>
 </html>
