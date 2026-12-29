@@ -1048,7 +1048,7 @@ const SANTAP={'🍎':['apel',.56],'🍚':['nasi',.88],'🍦':['eskrim',.48]},GIG
 for(const [n] of Object.values(SANTAP))gambarMakanan[n]=[0,1,2].map(t=>{const im=new Image();im.src='makanan/'+n+'-'+t+'.webp';return im});
 let santap=null;
 const sendok=()=>{const d=document.createElement('div');d.className='sendok';d.innerHTML='<svg viewBox="0 0 120 120"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c4cd"/><stop offset="1" stop-color="#7f8c97"/></linearGradient></defs><path d="M52 62L104 112" stroke="url(#logam)" stroke-width="11" stroke-linecap="round"/><ellipse cx="38" cy="47" rx="31" ry="23" transform="rotate(42 38 47)" fill="url(#logam)"/><g fill="#fffdf4" stroke="#e8dfc4" stroke-width="1"><ellipse cx="30" cy="34" rx="9" ry="6"/><ellipse cx="44" cy="37" rx="9" ry="6" transform="rotate(30 44 37)"/><ellipse cx="34" cy="45" rx="9" ry="6" transform="rotate(-25 34 45)"/><ellipse cx="47" cy="49" rx="9" ry="6"/><ellipse cx="38" cy="29" rx="7" ry="5"/></g></svg>';return d};
-function akhiriSantap(){if(!santap)return;santap.el.remove();if(santap.sdk)santap.sdk.remove();santap=null}
+function akhiriSantap(){if(!santap)return;if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=0;santap.el.remove();if(santap.sdk)santap.sdk.remove();santap=null}
 /* tangan memegang makanan: lengan diarahkan supaya telapak sampai di titik yang dituju */
 const arahJari={};
 for(const k of ['L','R']){const sk=meshes.find(o=>o.material.name==='Kulit').skeleton,tg=bone['tangan_'+k];
@@ -1081,6 +1081,7 @@ function gerakSantap(){if(!santap)return;if(aksi!=='makan')return akhiriSantap()
   const n=santap.n,dekatMulut=n==='nasi'?lw*.36:th*(n==='eskrim'?.43:.45);
   const pusat=mulutW.clone();pusat.y-=dekatMulut+(1-dekat_)*H*(n==='nasi'?.07:.11);
   const pegang=muncul*muncul*(3-2*muncul)*min(1,hilang*1.5);
+  if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=pegang;
   if(n==='eskrim')raih('R',pusat.clone().add(new T.Vector3(0,-th*.34,-H*.03)),pegang);
   else for(const k of ['L','R']){const sisi=k==='L'?-1:1;raih(k,pusat.clone().add(new T.Vector3(sisi*lw*(n==='nasi'?.47:.43),n==='nasi'?-lw*.04:-th*.22,-H*.04)),pegang)}
   const [x,y]=layar_(pusat),miring=n==='apel'?dekat_*-12:n==='eskrim'?dekat_*-10:0;
@@ -1221,6 +1222,7 @@ isi();ukur();new ResizeObserver(ukur).observe(stage);
 
 /* jari santai: ujung jari ditekuk sedikit dan ibu jari dirapatkan, supaya tidak kaku terbuka */
 {tokoh.updateMatrixWorld(true);const kulit=meshes.find(o=>o.material.name==='Kulit'),g_=kulit.geometry,pos=g_.attributes.position,nor=g_.attributes.normal,si=g_.attributes.skinIndex,sw=g_.attributes.skinWeight,sk=kulit.skeleton;
+  const genggam=new Float32Array(pos.count*3);
   for(const k of ['L','R']){const tg=bone['tangan_'+k],j=sk.bones.indexOf(tg),asal_=new T.Vector3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),arah=tg.userData.arah,v=new T.Vector3(),d=new T.Vector3();
     const milik=[];for(let i=0;i<pos.count;i++){let w=0;for(let c=0;c<4;c++)if(si.getComponent(i,c)===j)w+=sw.getComponent(i,c);if(w<.5)continue;milik.push([i,new T.Vector3().fromBufferAttribute(pos,i)])}
     if(!milik.length)continue;
@@ -1230,8 +1232,28 @@ isi();ukur();new ResizeObserver(ukur).observe(stage);
     const telapakN=new T.Vector3().crossVectors(arah,lebar).normalize();if(telapakN.x*(k==='L'?1:-1)<0)telapakN.negate();
     const poros_=new T.Vector3().crossVectors(arah,telapakN).normalize(),panjang=milik.reduce((a,m)=>max(a,d.copy(m[1]).sub(asal_).dot(arah)),0),buku=panjang*.48,q_=new T.Quaternion(),pangkal=new T.Vector3();
     for(const [i,p] of milik){const t=d.copy(p).sub(asal_).dot(arah);if(t<=buku)continue;const u=(t-buku)/(panjang-buku),sudut=.75*u;
-      pangkal.copy(p).addScaledVector(arah,-(t-buku));q_.setFromAxisAngle(poros_,sudut);v.copy(p).sub(pangkal).applyQuaternion(q_).add(pangkal);pos.setXYZ(i,v.x,v.y,v.z);v.fromBufferAttribute(nor,i).applyQuaternion(q_);nor.setXYZ(i,v.x,v.y,v.z)}}
-  pos.needsUpdate=true;nor.needsUpdate=true}
+      pangkal.copy(p).addScaledVector(arah,-(t-buku));q_.setFromAxisAngle(poros_,sudut);v.copy(p).sub(pangkal).applyQuaternion(q_).add(pangkal);pos.setXYZ(i,v.x,v.y,v.z);
+      /* tekukan penuh: melingkar makin kuat ke ujung jari */
+      const x=v.x,y=v.y,z=v.z;q_.setFromAxisAngle(poros_,sudut+1.25*u);v.copy(p).sub(pangkal).applyQuaternion(q_).add(pangkal);genggam[i*3]=v.x-x;genggam[i*3+1]=v.y-y;genggam[i*3+2]=v.z-z;
+      q_.setFromAxisAngle(poros_,sudut);v.fromBufferAttribute(nor,i).applyQuaternion(q_);nor.setXYZ(i,v.x,v.y,v.z)}}
+  pos.needsUpdate=true;nor.needsUpdate=true;
+  g_.morphAttributes.position=[new T.BufferAttribute(genggam,3)];g_.morphTargetsRelative=true;for(const o of meshes)if(o.geometry===g_){o.updateMorphTargets();o.material.needsUpdate=true}}
+const kulitTangan=meshes.find(o=>o.material.name==='Kulit');
+/* bahu kaus: bobot tulang diratakan dengan titik-titik tetangganya, supaya kain tidak tertarik tajam di ketiak */
+{tokoh.updateMatrixWorld(true);const sendi=['L','R'].map(k=>bone['lengan_'+k].getWorldPosition(new T.Vector3()));
+  for(const o of meshes){if(o.material.name!=='Kaus')continue;const g_=o.geometry,pos=g_.attributes.position,si=g_.attributes.skinIndex,sw=g_.attributes.skinWeight,idx=g_.index;if(!idx)continue;
+    const kunci=new Map(),wakil=new Int32Array(pos.count),v=new T.Vector3();
+    for(let i=0;i<pos.count;i++){const k=Math.round(pos.getX(i)*2000)+','+Math.round(pos.getY(i)*2000)+','+Math.round(pos.getZ(i)*2000);if(!kunci.has(k))kunci.set(k,i);wakil[i]=kunci.get(k)}
+    const tetangga=new Map(),sambung=(a,b)=>{if(a===b)return;let t=tetangga.get(a);if(!t)tetangga.set(a,t=new Set());t.add(b)};
+    for(let i=0;i<idx.count;i+=3){const a=[0,1,2].map(n=>wakil[idx.getX(i+n)]);for(let n=0;n<3;n++){sambung(a[n],a[(n+1)%3]);sambung(a[(n+1)%3],a[n])}}
+    let bobot_=new Map();for(const i of tetangga.keys()){const m=new Map();for(let c=0;c<4;c++){const w=sw.getComponent(i,c);if(w>0)m.set(si.getComponent(i,c),(m.get(si.getComponent(i,c))||0)+w)}bobot_.set(i,m)}
+    const dekat_=[...tetangga.keys()].filter(i=>{o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld);return sendi.some(p_=>v.distanceTo(p_)<H*.11)});
+    for(let ulang=0;ulang<6;ulang++){const baru=new Map(bobot_);for(const i of dekat_){const m=new Map(),t=tetangga.get(i);for(const [b,w] of bobot_.get(i))m.set(b,w*.5);
+        for(const j of t)for(const [b,w] of bobot_.get(j)||[])m.set(b,(m.get(b)||0)+w*.5/t.size);baru.set(i,m)}bobot_=baru}
+    const kena_=new Set(dekat_);
+    for(let i=0;i<pos.count;i++){const w_=wakil[i];if(!kena_.has(w_))continue;const e=[...bobot_.get(w_)].sort((a,b)=>b[1]-a[1]).slice(0,4),n=e.reduce((a,x)=>a+x[1],0)||1;
+      for(let c=0;c<4;c++){si.setComponent(i,c,e[c]?e[c][0]:0);sw.setComponent(i,c,e[c]?e[c][1]/n:0)}}
+    si.needsUpdate=sw.needsUpdate=true}}
 /* kepalan tangan: model tidak punya tulang jari, jadi telapak asli ditarik ke pergelangan dan diganti bentuk kepal */
 const telapak=[],kepalan=[];let sedangKepal=false;
 {tokoh.updateMatrixWorld(true);const kulit=meshes.find(o=>o.material.name==='Kulit'),g_=kulit.geometry,pos=g_.attributes.position,si=g_.attributes.skinIndex,sw=g_.attributes.skinWeight,sk=kulit.skeleton;
