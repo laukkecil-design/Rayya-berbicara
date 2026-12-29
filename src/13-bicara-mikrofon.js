@@ -85,7 +85,16 @@ function getar_(f0,f1,formant,d,at=0,v=.5){const a=audio(),t=a.currentTime+at+tu
 let ngoceh=false,tNgoceh;
 /* semua suara Rayya memakai rekaman anime; pemanggil lama tetap dipakai, isinya diarahkan ke rekaman */
 function suku(f0,f1,formant,d,at=0){const main_=()=>anime(f0<400?'sapa':'kaget');at?setTimeout(main_,at*1000):main_()}
-function ngomong(t){anime(/Baa/.test(t)?'tawa':'sapa')}
+function suaraCewek(){const v=window.speechSynthesis?speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith('id')):[];
+  return v.find(x=>/damayanti|gadis|female|wanita|perempuan/i.test(x.name))||v.find(x=>!/andika|ardi|\bmale\b|pria/i.test(x.name))||null}
+function ucapCewek(u,v){u.voice=v;u.lang='id-ID';u.pitch=1.75;u.rate=1.05}
+function bacakan(t){const v=suaraCewek();if(!v||!S.suara||sibuk)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N} ,.!?]/gu,''));ucapCewek(u,v);
+  const usai=()=>{clearTimeout(tNgoceh);tNgoceh=setTimeout(()=>ngoceh=false,300)};ngoceh=true;clearTimeout(tNgoceh);tNgoceh=setTimeout(usai,1200+t.length*100);u.onend=u.onerror=usai;speechSynthesis.cancel();speechSynthesis.speak(u)}
+/* kalimat petunjuk dibacakan suara bawaan HP (anak kecil belum bisa membaca); seruan ciluk ba tetap rekaman */
+function ngomong(t){if(/^(Ciluk|Baa)/.test(t)){anime(t[0]==='B'?'tawa':'sapa');return}
+  const a=audio(),jeda=max(0,suaraSampai-a.currentTime,nadaSampai-a.currentTime);
+  if(jeda<.05){bacakan(t);return}
+  setTimeout(()=>bacakan(t),min(2,jeda+.2)*1000)}
 const tawa=()=>anime('tawa');
 const aduh=()=>anime('kaget');
 const hmm=()=>anime('sapa');

@@ -17,7 +17,7 @@ let animeBunyi=false,animeDimuat=false;
 function muatAnime(){if(animeDimuat)return;animeDimuat=true;const a=audio();
   for(const n of Object.values(ANIME).flat())fetch('suara/'+n+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(x=>new Promise((ya,tidak)=>a.decodeAudioData(x,ya,tidak))).then(b=>bufAnime[n]=b).catch(()=>{})}
 addEventListener('pointerdown',muatAnime,{once:true,capture:true});
-function anime(jenis){if(!S.suara||animeBunyi||sibuk)return true;const ada=ANIME[jenis].map(n=>bufAnime[n]).filter(Boolean);if(!ada.length)return false;
+function anime(jenis){if(!S.suara||animeBunyi||sibuk||ngoceh)return true;const ada=ANIME[jenis].map(n=>bufAnime[n]).filter(Boolean);if(!ada.length)return false;
   const k=giliranAnime[jenis]=((giliranAnime[jenis]===undefined?-1:giliranAnime[jenis])+1)%ada.length;
   /* sedikit dipercepat supaya nadanya lebih imut */
   animeBunyi=true;
