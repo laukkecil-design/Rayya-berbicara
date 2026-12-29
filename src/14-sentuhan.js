@@ -20,7 +20,10 @@ addEventListener('pointerdown',muatAnime,{once:true,capture:true});
 function anime(jenis){if(!S.suara||animeBunyi||sibuk)return true;const ada=ANIME[jenis].map(n=>bufAnime[n]).filter(Boolean);if(!ada.length)return false;
   const k=giliranAnime[jenis]=((giliranAnime[jenis]===undefined?-1:giliranAnime[jenis])+1)%ada.length;
   /* sedikit dipercepat supaya nadanya lebih imut */
-  animeBunyi=true;putar(ada[k],1.14).then(()=>animeBunyi=false);return true}
+  animeBunyi=true;
+  /* tunggu bunyi yang sedang berjalan (paling lama 1,2 detik), dan sisakan jeda sesudah bicara */
+  const a=audio(),jeda=Math.min(1.2,max(0,nadaSampai-a.currentTime)),lama=ada[k].duration/1.14;suaraSampai=a.currentTime+jeda+lama+.3;
+  setTimeout(()=>putar(ada[k],1.14),jeda*1000);setTimeout(()=>animeBunyi=false,(jeda+lama+.35)*1000);return true}
 /* diketuk lebih dari 5 kali berturut-turut: kabur, mengintip, lalu "ciluk... ba!" */
 let ketukBeruntun=0,ketukLalu=0,cilukSisi=1,cilukLangkah=0;
 function mulaiCiluk(){akhiriSantap();mulai('ciluk',5.6);cilukSisi=random()<.5?-1:1;cilukLangkah=0;say('Kabur… hihi!');if(!anime('tawa'))suku(620,900,1400,.18,0,.5);

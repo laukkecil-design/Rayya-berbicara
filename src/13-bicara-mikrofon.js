@@ -76,19 +76,17 @@ function wav(detik,hz){const sr=22050,n=sr*detik|0,d=new DataView(new ArrayBuffe
 const diam=new Audio(wav(.5,0));diam.loop=true;diam.setAttribute('playsinline','');
 addEventListener('click',()=>{if(diam.paused)diam.play().catch(()=>{})},true);
 /* ---------- suara mulut: deretan suku kata dengan resonansi vokal ---------- */
-function suku(f0,f1,formant,d,at=0,v=.5){const a=audio(),t=a.currentTime+at,o=a.createOscillator(),getar=a.createOscillator(),dalam=a.createGain(),gn=a.createGain();
+function getar_(f0,f1,formant,d,at=0,v=.5){const a=audio(),t=a.currentTime+at+tunggu(a);nadaSampai=max(nadaSampai,t+d);const o=a.createOscillator(),getar=a.createOscillator(),dalam=a.createGain(),gn=a.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);getar.frequency.value=7;dalam.gain.value=f0*.025;getar.connect(dalam).connect(o.frequency);
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.025);gn.gain.exponentialRampToValueAtTime(.001,t+d);gn.connect(master);
   for(const [hz,q,k] of [[formant,5,1],[formant*1.9,8,.5],[3400,10,.18]]){const fl=a.createBiquadFilter(),g2=a.createGain();fl.type='bandpass';fl.frequency.value=hz;fl.Q.value=q;g2.gain.value=k;o.connect(fl).connect(g2).connect(gn)}
   o.start(t);getar.start(t);o.stop(t+d+.05);getar.stop(t+d+.05)}
 /* kalimat Rayya diucapkan dengan suara perempuan bawaan perangkat bila tersedia */
 let ngoceh=false,tNgoceh;
-function suaraCewek(){const v=window.speechSynthesis?speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith('id')):[];
-  return v.find(x=>/damayanti|gadis|female|wanita|perempuan/i.test(x.name))||v.find(x=>!/andika|ardi|\bmale\b|pria/i.test(x.name))||null}
-function ucapCewek(u,v){u.voice=v;u.lang='id-ID';u.pitch=1.75;u.rate=1.05}
-function ngomong(t){const v=suaraCewek();if(!v||!S.suara||sibuk)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N} ,.!?]/gu,''));ucapCewek(u,v);
-  const usai=()=>{clearTimeout(tNgoceh);tNgoceh=setTimeout(()=>ngoceh=false,300)};ngoceh=true;clearTimeout(tNgoceh);tNgoceh=setTimeout(usai,1200+t.length*100);u.onend=u.onerror=usai;speechSynthesis.cancel();speechSynthesis.speak(u)}
-const tawa=(n=7,f=560)=>{for(let i=0;i<n;i++){const k=f+(i%2?-40:40)-i*9+random()*40;efek('bandpass',1800,.8,.05,.12,i*.14);suku(k*1.18,k*.85,i%3?1300:1700,.11,i*.14+.025,.7)}};
-const aduh=()=>{suku(620,520,900,.14);suku(520,300,700,.3,.16)};
-const hmm=()=>{suku(330,390,600,.35,0,.35);suku(390,470,700,.45,.36,.35)};
+/* semua suara Rayya memakai rekaman anime; pemanggil lama tetap dipakai, isinya diarahkan ke rekaman */
+function suku(f0,f1,formant,d,at=0){const main_=()=>anime(f0<400?'sapa':'kaget');at?setTimeout(main_,at*1000):main_()}
+function ngomong(t){anime(/Baa/.test(t)?'tawa':'sapa')}
+const tawa=()=>anime('tawa');
+const aduh=()=>anime('kaget');
+const hmm=()=>anime('sapa');
 

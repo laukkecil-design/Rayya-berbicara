@@ -33,7 +33,7 @@ bagian(ayunan,silinder(.026,.78),'#e8735a',0,PUNCAK+.02,-.1).rotation.z=PI/2;
 ayunGerak.position.set(0,PUNCAK*H,0);
 for(const x of [-.19,.19])bagian(ayunGerak,silinder(.008,PUNCAK-.27),'#d9c29a',x,-(PUNCAK-.27)/2,-.03);
 bagian(ayunGerak,bulatK(.44,.045,.17,.015),'#b0754a',0,-(PUNCAK-.255),-.02);
-function naikAyunan(){if(!bangun())return;audio();if(aksi==='ayunan'){aksi=null;return}mulai('ayunan',12);say('Wiii! Ayun yang tinggi!');if(!anime('tawa'))suku(520,900,1500,.5,0,.4);ubah({senang:8,energi:-3});catatMisi('main')}
+function naikAyunan(){if(!bangun())return;audio();if(aksi==='ayunan'){aksi=null;return}mulai('ayunan',12);say('Wiii! Ayun yang tinggi!');if(!anime('tawa'))suku(520,900,1500,.5,0,.4);ubah({senang:8,energi:-1});catatMisi('main')}
 const MAINAN=[{o:kulkas,ruang:'dapur',sisi:1,tinggi:.23,ketuk:ketukKulkas},{o:bolaMain,ruang:'main',sisi:1,tinggi:0,ketuk:ketukBola},{o:kotakKejutan,ruang:'kamar',sisi:1,tinggi:.12,ketuk:ketukKejutan}];
 function gerakMainan(t,dt){
   const ada=!rebah&&!tidur&&!main,setengah=tepiLayar(),tepi_=min(H*.34,setengah-H*.12);
@@ -229,15 +229,15 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
       if(dengar)rasa='tanya';
       else if(amp)rasa='';
       else if(main)rasa='semangat';
-      else if(S.energi<25){rasa='ngantuk';const u=t%9;if(u<1.8){m=sin(u/1.8*PI);pejam=true;q.kx-=.12*m}}
+      else if(S.energi<15){rasa='ngantuk';const u=t%9;if(u<1.8){m=sin(u/1.8*PI);pejam=true;q.kx-=.12*m}}
       else if(min(S.kenyang,S.bersih,S.senang)<35)rasa='sedih';
       else if(t%13<2.2)rasa='senang'}}
   gerakIngin(dt);
   wajah(m,pejam,ceria,rasa,t);R.render(scene,cam)});
 
 /* lapar dan kotor pelan-pelan */
-setInterval(()=>{if(document.hidden)return;ubah({kenyang:S.kenyang>30?-.5:0,bersih:S.bersih>30?-.3:0,senang:S.senang>30?-.35:0,energi:tidur||S.energi<30?0:-.2});
-  if(!aksi&&!sibuk&&!tidur&&!main&&!dengar&&random()<.2){const x=S.kenyang<35?'Rayya lapar…':S.bersih<35?'Rayya mau mandi.':S.energi<25?'Rayya ngantuk…':S.senang<35?'Main yuk!':'';if(x)say(x)}},6000);
+setInterval(()=>{if(document.hidden)return;ubah({kenyang:S.kenyang>30?-.5:0,bersih:S.bersih>30?-.3:0,senang:S.senang>30?-.35:0,energi:tidur||S.energi<30?0:-.08});
+  if(!aksi&&!sibuk&&!tidur&&!main&&!dengar&&random()<.2){const x=S.kenyang<35?'Rayya lapar…':S.bersih<35?'Rayya mau mandi.':S.energi<20?'Rayya ngantuk…':S.senang<35?'Main yuk!':'';if(x)say(x)}},6000);
 addEventListener('pagehide',matikanMic);
 tombolSuara();hud();
 $('suara').addEventListener('click',()=>{if(S.suara){nada(520,780,.2,0,'triangle',.4);nada(780,1040,.25,.18,'triangle',.4);say('Suara nyala. Kedengaran tidak?')}else say('Suara dimatikan.')});

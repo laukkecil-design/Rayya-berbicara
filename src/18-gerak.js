@@ -30,7 +30,7 @@ function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=
   if(a==='lompat')return 'lompat';if(a==='aduhKaki')return 'sakit';if(a==='pusing')return 'pusing';if(a==='geleng')return 'geleng';if(a.startsWith('cubit'))return tAksi>.55?(KLIP[NGAMBEK[giliranNgambek%3]]?NGAMBEK[giliranNgambek%3]:'cubit'):null;
   if(!a&&amp&&!dengar)return 'ngobrol';
   if(!a&&!dengar&&!amp){const u=performance.now()/1000;
-    if(S.energi<35){const v=u%17;if(v>4&&v<10&&KLIP.kuap)return 'kuap';if(v>12&&KLIP.kantuk)return 'kantuk'}
+    if(S.energi<20){const v=u%17;if(v>4&&v<10&&KLIP.kuap)return 'kuap';if(v>12&&KLIP.kantuk)return 'kantuk'}
     if(u>selingNanti){const d_=SELINGAN[giliranSeling++%SELINGAN.length];if(KLIP[d_]){seling=d_;selingUsai=u+min(5,KLIP[d_].d);selingNanti=selingUsai+7}else selingNanti=u+2}
     return u<selingUsai?seling:'idle'}
   if(a==='geli')return gelak>=3?'duduk':gelak===2?'tawa2':'tawa';
@@ -131,7 +131,7 @@ function urusIringan(){if(!AC||AC.state!=='running'||!window.Musik)return;if(!ir
 const oyen=new T.Group();oyen.visible=false;scene.add(oyen);let oy=null,oySenang=0,oyKedip=2;
 new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
   oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});
-function meong(){suku(720,900,1700,.16,0,.35);suku(900,560,1100,.34,.15,.35)}
+function meong(){getar_(720,900,1700,.16,0,.35);getar_(900,560,1100,.34,.15,.35)}
 const dengkur=()=>{for(let i=0;i<14;i++)nada(78,62,.07,i*.08,'sawtooth',.16)};
 let oyX=null,oySisi=-1,oyPindah=18,oyUsap=0,oyMakan=0,oyKetuk=0,oyKetukLalu=0,tekanKucing=null;
 /* ikan untuk Oyen */
