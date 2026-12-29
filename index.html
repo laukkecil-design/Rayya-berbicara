@@ -190,6 +190,13 @@ header,#kiri #suara,#kata:empty{display:none!important}
 #tab button[aria-pressed=true]{background:radial-gradient(circle at 50% 45%,#ffd000 0 46%,#ff9f00 58%,#ff9f0000 72%)}
 #pilih button[aria-pressed=true]{background:#ffd000cc;border:3px solid #3b1454}
 #nMisi{background:#e0182d;border-color:#fff;box-shadow:0 0 0 1.5px #3b1454}
+#gagal{position:fixed;inset:auto 12px 12px;z-index:20;background:#fff;border:3px solid #e8485c;border-radius:16px;padding:14px;text-align:center;font:600 16px/1.4 sans-serif}#gagal small{font-size:11px;word-break:break-all;user-select:text;-webkit-user-select:text}
+/* tablet: ikon diperbesar mengikuti layar */
+@media(min-width:700px) and (min-height:600px){
+  #pilih{width:140px;gap:26px}#pilih button{width:118px;min-width:118px;height:112px}#pilih b{width:100px;height:100px;line-height:100px}
+  #bMic{width:118px;height:118px}#bMic img{width:96px;height:96px}#kiri{gap:26px;left:18px}#kiri #bMisi{width:100px;height:100px}#kiri #bMisi img{width:88px;height:88px}
+  footer{max-width:760px}#tab button{width:124px;height:116px}#tab b{width:100px;height:100px}
+  #ingin{width:130px;height:130px;padding:18px}}
 </style>
 </head>
 <body>
@@ -232,11 +239,20 @@ header,#kiri #suara,#kata:empty{display:none!important}
 </div></div>
 <script src="avatar-glb.js"></script>
 <script src="gerak.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+<div id="gagal" hidden></div>
+<script>
+/* kalau ada yang gagal, tulis penyebabnya di layar supaya bisa difoto */
+function laporGagal(pesan){var g=document.getElementById('gagal');g.hidden=false;
+  g.innerHTML='<b>Game belum bisa dibuka di perangkat ini.</b><br>Foto layar ini lalu kirim.<br><small></small>';
+  g.querySelector('small').textContent=pesan+' | '+navigator.userAgent}
+window.addEventListener('error',function(e){if(!window.__siap)laporGagal(e.message||('gagal memuat '+((e.target&&e.target.src)||'berkas')))},true);
+window.addEventListener('unhandledrejection',function(e){if(!window.__siap)laporGagal(String(e.reason))});
+</script>
+<script src="vendor/three.js"></script>
+<script>
+(async function(){
+'use strict';
+const T=window.THREEX,{GLTFLoader,RoundedBoxGeometry}=T;
 const $=i=>document.getElementById(i), {sin,PI,min,max,random,abs}=Math;
 const stage=$('panggung');
 let siapBicara=false;
@@ -351,7 +367,7 @@ const box=new T.Box3().setFromObject(gltf.scene,true),H=box.max.y-box.min.y;gltf
 let bidik=null,dekat=0;
 function ukur(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   /* sisakan ruang untuk ikon di atas dan tombol di bawah */
-  const miring=h<=480,atas=miring?20:min(54,h*.07),bawah=miring?62:min(104,h*.135),tinggi=h-atas-bawah,t=Math.tan(cam.fov*PI/360);
+  const miring=h<=480,atas=miring?20:min(54,h*.07),bawah=miring?62:w>=700&&h>=600?150:min(104,h*.135),tinggi=h-atas-bawah,t=Math.tan(cam.fov*PI/360);
   const yc=rebah?H*.34:H/2;
   const d=max(H*1.09*h/(2*t*tinggi),H*(rebah?1.34:.6)/2/t/cam.aspect),pxm=h/(2*t*d),tengah=(atas+h-bawah)/2;
   bidik={yc,d,w,h,lt:tengah+pxm*yc};
@@ -1215,6 +1231,8 @@ say('Halo! Aku Rayya. Sentuh aku, atau ketuk 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
 window.__neng={ingin:k=>{ingin=k;gelembung_.hidden=false},waktu:()=>[aksi,dAksi?tAksi/dAksi:0],klip:()=>[klip,bobot],tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
+window.__siap=true;
+})().catch(function(e){laporGagal(e&&e.message||String(e));throw e});
 </script>
 </body>
 </html>
