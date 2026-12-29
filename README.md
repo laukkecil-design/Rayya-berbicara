@@ -8,4 +8,4 @@ Main di: https://laukkecil-design.github.io/Rayya-berbicara/
 
 - Kode ada di `src/`. Setelah menyunting, jalankan `python3 bangun.py` untuk membuat `index.html` (jangan sunting `index.html` langsung).
 - Uji otomatis: `node uji/uji.js` (butuh Playwright dan Chromium).
-- Setiap kali memasang versi baru, naikkan nama simpanan di `sw.js`.
+- `bangun.py` juga memperbarui nama simpanan di `sw.js`; jalankan setelah mengganti gambar, model, atau suara.

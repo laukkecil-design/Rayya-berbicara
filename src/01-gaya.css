@@ -191,3 +191,5 @@ header,#kata:empty{display:none!important}
 @media(max-height:700px){#pilih.banyak{gap:4px}#pilih.banyak button{width:56px;min-width:56px;height:56px}#pilih.banyak b{width:46px;height:46px;line-height:46px}#pilih.banyak button span{display:none}}
 /* wadah tombol tidak boleh menelan ketukan ke Rayya atau benda di belakangnya */
 #pilih{pointer-events:none}#pilih button{pointer-events:auto}
+/* selama disiapkan: tombol sudah tampak tetapi samar */
+body:not(.siap) #tab,body:not(.siap) #pilih,body:not(.siap) #kiri{opacity:.55;pointer-events:none}

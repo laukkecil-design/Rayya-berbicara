@@ -245,7 +245,9 @@ say('Halo! Aku Rayya. Sentuh aku, atau ketuk 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
 window.__neng={variasi,ingin:k=>{ingin=k;gelembung_.hidden=false},waktu:()=>[aksi,dAksi?tAksi/dAksi:0],klip:()=>[klip,bobot],tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
-window.__siap=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__siap=true;document.body.classList.add('siap');
+/* penyimpanan untuk tanpa internet dimulai belakangan supaya tidak berebut dengan permainan */
+if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),12000);
 })().catch(function(e){laporGagal(e&&e.message||String(e));throw e});
 </script>
 </body>

@@ -6,6 +6,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="ikon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
+<link rel="preload" as="image" href="ikon/mik.png">
+<link rel="preload" as="image" href="ikon/album.png">
+<link rel="preload" as="image" href="ikon/suara.png">
+<link rel="preload" as="image" href="ikon/silat.png">
+<link rel="preload" as="image" href="ikon/joget.png">
+<link rel="preload" as="image" href="ikon/baju.png">
+<link rel="preload" as="image" href="ikon/sofa.png">
+<link rel="preload" as="image" href="ikon/piring.png">
+<link rel="preload" as="image" href="ikon/mandi.png">
+<link rel="preload" as="image" href="ikon/kasur.png">
+<link rel="preload" as="image" href="ikon/pohon.png">
+<link rel="preload" as="image" href="ruang/main.jpg">
 <meta name="apple-mobile-web-app-title" content="Rayya">
 <meta name="claude:search" content="Game teman virtual 3D: anak perempuan bercepol menirukan suaramu, bereaksi saat disentuh, bisa diberi makan, dimandikan, ditidurkan, diajak joget, dan ganti baju. Permainan peliharaan virtual yang bisa bicara.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -202,6 +214,8 @@ header,#kata:empty{display:none!important}
 @media(max-height:700px){#pilih.banyak{gap:4px}#pilih.banyak button{width:56px;min-width:56px;height:56px}#pilih.banyak b{width:46px;height:46px;line-height:46px}#pilih.banyak button span{display:none}}
 /* wadah tombol tidak boleh menelan ketukan ke Rayya atau benda di belakangnya */
 #pilih{pointer-events:none}#pilih button{pointer-events:auto}
+/* selama disiapkan: tombol sudah tampak tetapi samar */
+body:not(.siap) #tab,body:not(.siap) #pilih,body:not(.siap) #kiri{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
@@ -220,13 +234,13 @@ header,#kata:empty{display:none!important}
 <nav class="sisi" id="kiri">
   <button class="bulat" id="bMisi" aria-label="Album stiker"><img src="ikon/album.png" alt=""><small id="nMisi"></small></button>
   <button class="bulat" id="bMic" aria-pressed="false" aria-label="Bicara"><img src="ikon/mik.png" alt=""><small id="ketMic">Bicara</small></button>
-  <button class="bulat" id="suara" aria-pressed="false" aria-label="Suara">🔊</button>
+  <button class="bulat" id="suara" aria-pressed="false" aria-label="Suara"><img src="ikon/suara.png" alt=""></button>
 </nav>
 
 <nav class="sisi" id="kanan"></nav>
 <footer>
-  <div id="pilih"></div>
-  <nav id="tab"></nav>
+  <div id="pilih"><button><b><img src="ikon/silat.png" alt=""></b><span>Silat</span></button><button><b><img src="ikon/joget.png" alt=""></b><span>Joget</span></button><button><b><img src="ikon/baju.png" alt=""></b><span>Baju</span></button></div>
+  <nav id="tab"><button><b><img src="ikon/sofa.png" alt=""></b><span>Ruang</span></button><button><b><img src="ikon/piring.png" alt=""></b><span>Dapur</span></button><button><b><img src="ikon/mandi.png" alt=""></b><span>Mandi</span></button><button><b><img src="ikon/kasur.png" alt=""></b><span>Kamar</span></button><button><b><img src="ikon/pohon.png" alt=""></b><span>Taman</span></button></nav>
 </footer>
 <script src="avatar-glb.js"></script>
 <script src="musik.js"></script>
@@ -862,7 +876,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 32</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 33</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -1000,12 +1014,14 @@ function isi(){
   if(ruang==='kamar')tombol(tidur?'☀️':'💡',tidur?'Bangun':'Matikan',lampu);
   p.classList.toggle('banyak',p.children.length>7);p.scrollLeft=geser}
 function pindah(r){
+  if(r==='dapur')muatMakanan();
   if(main){say('Selesaikan dulu mainnya.');return}
   if(r===ruang)return;if(tidur)lampu();
   ruang=r;lemari=false;silatBuka=false;jogetBuka=false;aksi=null;busa.clear();
   for(const b of $('tab').children)b.setAttribute('aria-pressed',b.dataset.r===r);
   aturBenda();isi();ukur()}
 for(const [r,i,n] of [['main','🛋️','Ruang'],['dapur','🍽️','Dapur'],['mandi','🚿','Mandi'],['kamar','🛏️','Kamar'],['taman','🌳','Taman']]){
+  if(r==='main')$('tab').textContent='';
   const b=document.createElement('button');b.dataset.r=r;b.innerHTML=`<b>${gbr(i)}</b><span>${n}</span>`;b.setAttribute('aria-pressed',r===ruang);b.onclick=()=>{pindah(r);if(siapBicara)ngomong(n)};$('tab').append(b)}
 const bangun=()=>{if(tidur){say('Rayya masih tidur.');return false}if(main){say('Selesaikan dulu mainnya.');return false}return true};
 
@@ -1016,7 +1032,8 @@ function terbang(isi,x0,y0,x1,y1,ms){const d=document.createElement('div');d.cla
 const SANTAP={'🍎':['apel',.25],'🍚':['nasi',.32],'🍦':['eskrim',.22]},GIGITAN=[.85,1.75,2.65];
 /* model makanan 3D, tiga tahap gigitan untuk tiap jenis */
 const modelMakanan={};
-new GLTFLoader().load('makanan.glb',g_=>{for(const n of ['apel','nasi','eskrim'])modelMakanan[n]=[0,1,2].map(t=>{const o=g_.scene.getObjectByName(n+t);if(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});o.visible=false;scene.add(o)}return o})},undefined,()=>{});
+const muatMakanan=()=>{if(muatMakanan.sudah)return;muatMakanan.sudah=true;new GLTFLoader().load('makanan.glb',g_=>{for(const n of ['apel','nasi','eskrim'])modelMakanan[n]=[0,1,2].map(t=>{const o=g_.scene.getObjectByName(n+t);if(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});o.visible=false;scene.add(o)}return o})},undefined,()=>{});};
+setTimeout(muatMakanan,5000);
 let santap=null;
 const sendok=()=>{const d=document.createElement('div');d.className='sendok';d.innerHTML='<svg viewBox="0 0 120 120"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c4cd"/><stop offset="1" stop-color="#7f8c97"/></linearGradient></defs><path d="M52 62L104 112" stroke="url(#logam)" stroke-width="11" stroke-linecap="round"/><ellipse cx="38" cy="47" rx="31" ry="23" transform="rotate(42 38 47)" fill="url(#logam)"/><g fill="#fffdf4" stroke="#e8dfc4" stroke-width="1"><ellipse cx="30" cy="34" rx="9" ry="6"/><ellipse cx="44" cy="37" rx="9" ry="6" transform="rotate(30 44 37)"/><ellipse cx="34" cy="45" rx="9" ry="6" transform="rotate(-25 34 45)"/><ellipse cx="47" cy="49" rx="9" ry="6"/><ellipse cx="38" cy="29" rx="7" ry="5"/></g></svg>';return d};
 function akhiriSantap(){if(!santap)return;for(const o of santap.model)o.visible=false;if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=0;if(santap.sdk)santap.sdk.remove();santap=null}
@@ -1268,11 +1285,11 @@ const pahaKembali=()=>{for(const k of ['L','R'])bone['paha_'+k].position.copy(pa
 const SELINGAN=['toleh','geser'];
 /* berkas gerakan cukup besar, jadi diunduh setelah game tampil; sementara itu dipakai gerakan bawaan */
 function pasangGerak(){if(!window.GERAK)return;GERAK=window.GERAK;
-  for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p};
+  for(const [n,k] of Object.entries(GERAK.klip)){let isi_=null;KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,p:k.p,get q(){if(!isi_){const h=atob(k.q),b=new Uint8Array(h.length);for(let i=0;i<h.length;i++)b[i]=h.charCodeAt(i);isi_=new Int16Array(b.buffer)}return isi_}};
     if(n.startsWith('g_')&&!/angry|dismissing/.test(n))SELINGAN.push(n);
     if(n.startsWith('c_')){const tombol_=/martelo_do_chau|to_au/.test(n)?'salto':/martelo|rasteira|pontera|queshada|meia|chapa_2/.test(n)?'tendang':/ginga|capoeira|troca/.test(n)?null:'putar';
       if(tombol_)VARIASI[tombol_].push(n)}}}
-{const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)}
+setTimeout(()=>{const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)},1200);
 let seling='idle',selingUsai=0,selingNanti=performance.now()/1000+8,giliranSeling=0,giliranNgambek=0;
 const NGAMBEK=['cubit','g_angry_gesture','g_dismissing_gesture'];
 function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=aksi||'';
@@ -1365,6 +1382,7 @@ const MUTU=[[2,1024],[1.5,1024],[1.25,512],[1,512],[1,0]];
 let mutu=0;try{mutu=Math.max(0,Math.min(MUTU.length-1,+localStorage.getItem('rayya-mutu')||0)-1)}catch(e){}
 function pasangMutu(){const [tajam,bayang]=MUTU[mutu];R.setPixelRatio(min(devicePixelRatio,tajam));
   sun.castShadow=bayang>0;if(bayang&&sun.shadow.mapSize.x!==bayang){sun.shadow.mapSize.set(bayang,bayang);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}ukur()}
+if(innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio,2),2)>2600000)mutu=Math.max(mutu,2);
 pasangMutu();
 let ukurMulai=performance.now()+6000,ukurJumlah=0,ukurWaktu=0,ukurLalu=0;
 function pantauMutu(now){const jeda=now-ukurLalu;ukurLalu=now;
@@ -1380,8 +1398,8 @@ function urusIringan(){if(!AC||AC.state!=='running'||!window.Musik)return;if(!ir
   iringan.atur(laguKini());iringan.redam(!!(amp||ngoceh||sibuk));iringan.tik()}
 /* Oyen, kucing teman Rayya: duduk di samping, ikut joget, tidur di kaki ranjang, mengeong saat diketuk */
 const oyen=new T.Group();oyen.visible=false;scene.add(oyen);let oy=null,oySenang=0,oyKedip=2;
-new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
-  oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});
+setTimeout(()=>{new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
+  oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});},2500);
 function meong(){getar_(720,900,1700,.16,0,.35);getar_(900,560,1100,.34,.15,.35)}
 const dengkur=()=>{for(let i=0;i<14;i++)nada(78,62,.07,i*.08,'sawtooth',.16)};
 let oyX=null,oySisi=-1,oyPindah=18,oyUsap=0,oyMakan=0,oyKetuk=0,oyKetukLalu=0,tekanKucing=null;
@@ -1670,7 +1688,9 @@ say('Halo! Aku Rayya. Sentuh aku, atau ketuk 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
 window.__neng={variasi,ingin:k=>{ingin=k;gelembung_.hidden=false},waktu:()=>[aksi,dAksi?tAksi/dAksi:0],klip:()=>[klip,bobot],tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
-window.__siap=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__siap=true;document.body.classList.add('siap');
+/* penyimpanan untuk tanpa internet dimulai belakangan supaya tidak berebut dengan permainan */
+if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),12000);
 })().catch(function(e){laporGagal(e&&e.message||String(e));throw e});
 </script>
 </body>

@@ -24,7 +24,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 32</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 33</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -162,12 +162,14 @@ function isi(){
   if(ruang==='kamar')tombol(tidur?'☀️':'💡',tidur?'Bangun':'Matikan',lampu);
   p.classList.toggle('banyak',p.children.length>7);p.scrollLeft=geser}
 function pindah(r){
+  if(r==='dapur')muatMakanan();
   if(main){say('Selesaikan dulu mainnya.');return}
   if(r===ruang)return;if(tidur)lampu();
   ruang=r;lemari=false;silatBuka=false;jogetBuka=false;aksi=null;busa.clear();
   for(const b of $('tab').children)b.setAttribute('aria-pressed',b.dataset.r===r);
   aturBenda();isi();ukur()}
 for(const [r,i,n] of [['main','🛋️','Ruang'],['dapur','🍽️','Dapur'],['mandi','🚿','Mandi'],['kamar','🛏️','Kamar'],['taman','🌳','Taman']]){
+  if(r==='main')$('tab').textContent='';
   const b=document.createElement('button');b.dataset.r=r;b.innerHTML=`<b>${gbr(i)}</b><span>${n}</span>`;b.setAttribute('aria-pressed',r===ruang);b.onclick=()=>{pindah(r);if(siapBicara)ngomong(n)};$('tab').append(b)}
 const bangun=()=>{if(tidur){say('Rayya masih tidur.');return false}if(main){say('Selesaikan dulu mainnya.');return false}return true};
 
@@ -178,7 +180,8 @@ function terbang(isi,x0,y0,x1,y1,ms){const d=document.createElement('div');d.cla
 const SANTAP={'🍎':['apel',.25],'🍚':['nasi',.32],'🍦':['eskrim',.22]},GIGITAN=[.85,1.75,2.65];
 /* model makanan 3D, tiga tahap gigitan untuk tiap jenis */
 const modelMakanan={};
-new GLTFLoader().load('makanan.glb',g_=>{for(const n of ['apel','nasi','eskrim'])modelMakanan[n]=[0,1,2].map(t=>{const o=g_.scene.getObjectByName(n+t);if(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});o.visible=false;scene.add(o)}return o})},undefined,()=>{});
+const muatMakanan=()=>{if(muatMakanan.sudah)return;muatMakanan.sudah=true;new GLTFLoader().load('makanan.glb',g_=>{for(const n of ['apel','nasi','eskrim'])modelMakanan[n]=[0,1,2].map(t=>{const o=g_.scene.getObjectByName(n+t);if(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});o.visible=false;scene.add(o)}return o})},undefined,()=>{});};
+setTimeout(muatMakanan,5000);
 let santap=null;
 const sendok=()=>{const d=document.createElement('div');d.className='sendok';d.innerHTML='<svg viewBox="0 0 120 120"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c4cd"/><stop offset="1" stop-color="#7f8c97"/></linearGradient></defs><path d="M52 62L104 112" stroke="url(#logam)" stroke-width="11" stroke-linecap="round"/><ellipse cx="38" cy="47" rx="31" ry="23" transform="rotate(42 38 47)" fill="url(#logam)"/><g fill="#fffdf4" stroke="#e8dfc4" stroke-width="1"><ellipse cx="30" cy="34" rx="9" ry="6"/><ellipse cx="44" cy="37" rx="9" ry="6" transform="rotate(30 44 37)"/><ellipse cx="34" cy="45" rx="9" ry="6" transform="rotate(-25 34 45)"/><ellipse cx="47" cy="49" rx="9" ry="6"/><ellipse cx="38" cy="29" rx="7" ry="5"/></g></svg>';return d};
 function akhiriSantap(){if(!santap)return;for(const o of santap.model)o.visible=false;if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=0;if(santap.sdk)santap.sdk.remove();santap=null}

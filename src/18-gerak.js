@@ -17,11 +17,11 @@ const pahaKembali=()=>{for(const k of ['L','R'])bone['paha_'+k].position.copy(pa
 const SELINGAN=['toleh','geser'];
 /* berkas gerakan cukup besar, jadi diunduh setelah game tampil; sementara itu dipakai gerakan bawaan */
 function pasangGerak(){if(!window.GERAK)return;GERAK=window.GERAK;
-  for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p};
+  for(const [n,k] of Object.entries(GERAK.klip)){let isi_=null;KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,p:k.p,get q(){if(!isi_){const h=atob(k.q),b=new Uint8Array(h.length);for(let i=0;i<h.length;i++)b[i]=h.charCodeAt(i);isi_=new Int16Array(b.buffer)}return isi_}};
     if(n.startsWith('g_')&&!/angry|dismissing/.test(n))SELINGAN.push(n);
     if(n.startsWith('c_')){const tombol_=/martelo_do_chau|to_au/.test(n)?'salto':/martelo|rasteira|pontera|queshada|meia|chapa_2/.test(n)?'tendang':/ginga|capoeira|troca/.test(n)?null:'putar';
       if(tombol_)VARIASI[tombol_].push(n)}}}
-{const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)}
+setTimeout(()=>{const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)},1200);
 let seling='idle',selingUsai=0,selingNanti=performance.now()/1000+8,giliranSeling=0,giliranNgambek=0;
 const NGAMBEK=['cubit','g_angry_gesture','g_dismissing_gesture'];
 function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=aksi||'';
@@ -114,6 +114,7 @@ const MUTU=[[2,1024],[1.5,1024],[1.25,512],[1,512],[1,0]];
 let mutu=0;try{mutu=Math.max(0,Math.min(MUTU.length-1,+localStorage.getItem('rayya-mutu')||0)-1)}catch(e){}
 function pasangMutu(){const [tajam,bayang]=MUTU[mutu];R.setPixelRatio(min(devicePixelRatio,tajam));
   sun.castShadow=bayang>0;if(bayang&&sun.shadow.mapSize.x!==bayang){sun.shadow.mapSize.set(bayang,bayang);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}ukur()}
+if(innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio,2),2)>2600000)mutu=Math.max(mutu,2);
 pasangMutu();
 let ukurMulai=performance.now()+6000,ukurJumlah=0,ukurWaktu=0,ukurLalu=0;
 function pantauMutu(now){const jeda=now-ukurLalu;ukurLalu=now;
@@ -129,8 +130,8 @@ function urusIringan(){if(!AC||AC.state!=='running'||!window.Musik)return;if(!ir
   iringan.atur(laguKini());iringan.redam(!!(amp||ngoceh||sibuk));iringan.tik()}
 /* Oyen, kucing teman Rayya: duduk di samping, ikut joget, tidur di kaki ranjang, mengeong saat diketuk */
 const oyen=new T.Group();oyen.visible=false;scene.add(oyen);let oy=null,oySenang=0,oyKedip=2;
-new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
-  oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});
+setTimeout(()=>{new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
+  oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});},2500);
 function meong(){getar_(720,900,1700,.16,0,.35);getar_(900,560,1100,.34,.15,.35)}
 const dengkur=()=>{for(let i=0;i<14;i++)nada(78,62,.07,i*.08,'sawtooth',.16)};
 let oyX=null,oySisi=-1,oyPindah=18,oyUsap=0,oyMakan=0,oyKetuk=0,oyKetukLalu=0,tekanKucing=null;
