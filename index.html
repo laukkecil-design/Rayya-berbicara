@@ -1114,8 +1114,11 @@ function terapkanKlip(dt){
     const m=nm.match(/^(lengan|siku|tangan)_([LR])$/);if(m)q.multiply(keT[m[2]])});
   /* gerak rekaman dibuat untuk orang dewasa: kepala diredam supaya wajah tetap terlihat */
   const geli_=klip==='tawa'||klip==='tawa2'||klip==='duduk',redamK=geli_?.85:klip==='idle'||klip==='toleh'||klip==='geser'||klip==='ngobrol'?.6:.4;
-  if(geli_){dunia.badan.slerp(qb.identity(),.45);dunia.perut.slerp(dunia.badan,.6);dunia.dada.slerp(dunia.badan,.6)}
+  /* batasi bungkuk dan dongak saat tertawa supaya wajahnya selalu terlihat */
+  const batasi=(q,maks,acuan)=>{const sudut=q.angleTo(acuan);if(sudut>maks)q.slerp(acuan,1-maks/sudut)};
+  if(geli_){batasi(dunia.badan,.28,qb.identity());batasi(dunia.perut,.14,dunia.badan);batasi(dunia.dada,.2,dunia.badan);dunia.perut.slerp(dunia.badan,.6);dunia.dada.slerp(dunia.badan,.6)}
   dunia.leher.slerp(dunia.dada,redamK);dunia.kepala.slerp(dunia.dada,redamK);
+  if(geli_){batasi(dunia.kepala,.38,qb.identity());batasi(dunia.leher,.3,qb.identity())}
   for(const k of ['L','R'])dunia['tangan_'+k].slerp(dunia['siku_'+k],.6);
   /* bahu hanya ikut separuh, supaya kaus di ketiak tidak tertarik robek */
   for(const k of ['L','R'])dunia['bahu_'+k].slerp(dunia.dada,.5);
