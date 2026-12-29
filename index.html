@@ -20,7 +20,7 @@ button{border:0;cursor:pointer;font-weight:700;background:#fff}
 button:active{transform:scale(.93)}
 button:focus-visible,input:focus-visible{outline:3px solid #7b3fe4;outline-offset:2px}
 #panggung{position:fixed;inset:0;overflow:hidden;--lantai:78%}
-#ruang{position:absolute;inset:0}#ruang img{position:absolute;max-width:none;pointer-events:none;transition:filter .8s}#ruang.gelap img{filter:brightness(.55) saturate(.7) hue-rotate(10deg)}
+#ruang{position:absolute;inset:0}#ruang img{position:absolute;max-width:none;pointer-events:none;transition:filter .8s}#ruang.tiga img{filter:blur(6px)}#ruang.tiga.gelap img{filter:blur(6px) brightness(.4) saturate(.7)}#ruang.gelap img{filter:brightness(.55) saturate(.7) hue-rotate(10deg)}
 #panggung canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #malam{position:absolute;inset:0;background:#0b1030;opacity:0;pointer-events:none;transition:opacity .8s}
 header{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;max-width:560px;margin:0 auto;z-index:2}
@@ -118,6 +118,11 @@ footer{padding:0 6px calc(6px + env(safe-area-inset-bottom))}
 #kiri.buka #bKetik,#kiri.buka #suara,#kiri.buka #bCek{display:block}
 #kiri{justify-items:center}
 #pilih button{background:#fffffff0}
+#bantu2{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:3;background:#fff;border:3px solid #ffc531;border-radius:30px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 4px 12px #0003;animation:naik 1.2s ease-in-out infinite alternate}
+@keyframes naik{to{margin-bottom:6px}}
+#kiri #bMisi{order:-1;width:52px;height:52px;font-size:25px;position:relative}
+#nMisi{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:20px;background:#e8485c;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}#nMisi:empty{display:none}
+.misi{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;background:#fff;border-radius:18px;padding:10px}.misi b{font-size:30px;text-align:center}.misi .bar{margin-top:5px;height:8px;border-radius:8px;background:#eadbd2;overflow:hidden}.misi .bar i{display:block;height:100%;background:#4fbf67}.misi button{border-radius:14px;padding:8px 12px;background:#ffc531}.misi button:disabled{background:#eee6df;opacity:.8}
 </style>
 </head>
 <body>
@@ -130,9 +135,11 @@ footer{padding:0 6px calc(6px + env(safe-area-inset-bottom))}
   <div id="koinw"><b id="lv" aria-label="Tingkat">1</b><span>🪙 <span id="koin">20</span></span></div>
   <div id="butuh"></div>
 </header>
+<button id="bantu2" hidden></button>
 <div id="skor" hidden></div>
 <div id="lembar" hidden><div id="isiLembar"></div></div>
 <nav class="sisi" id="kiri">
+  <button class="bulat" id="bMisi" aria-label="Misi hari ini">📋<small id="nMisi"></small></button>
   <button class="bulat" id="bAtur" aria-label="Pengaturan" aria-expanded="false">⚙️</button>
   <button class="bulat" id="bMic" aria-pressed="false" aria-label="Tahan untuk bicara, ketuk untuk dengar terus">🎤<small id="ketMic">Tahan</small></button>
   <button class="bulat" id="bKetik" aria-label="Ketik kalimat">⌨️</button>
@@ -502,12 +509,12 @@ function reaksi(b,usap){
     mulai('geli',[2.2,2.8,3.8][gelak-1]);if(gelak===3)setTimeout(()=>suku(260,180,700,.18,0,.5),1500);say(['Hihi, geli!','Hahaha! Geli, ah!','HAHAHA! Ampun, ampun!'][gelak-1]);tawa(5+gelak*4,540+gelak*30);
     hambur(['😆','✨','💛','Ha!'],3+gelak*3,'badan',.12)}
   else{mulai('aduhKaki',1.9);say('Aduh! Jempolku!');aduh();hambur(['💥','⭐'],4,'lutut_R')}
-  ubah({senang:b==='kaki'?-2:3});tambahXp(2)}
+  ubah({senang:b==='kaki'?-2:3});tambahXp(2);catatMisi('elus')}
 R.domElement.addEventListener('pointerdown',e=>{
   audio();if(main){if(main.ketuk)main.ketuk();return}
   if(tidur){say('Ssst… tekan ☀️ untuk membangunkan.');return}
-  const b=kena(e);if(b)tekan={x:e.clientX,y:e.clientY,b,jarak:0,usap:false}});
-R.domElement.addEventListener('pointermove',e=>{if(!tekan)return;tekan.jarak+=Math.hypot(e.clientX-tekan.x,e.clientY-tekan.y);tekan.x=e.clientX;tekan.y=e.clientY;
+  const b=kena(e);if(b)tekan={x:e.clientX,y:e.clientY,b,jarak:0,usap:false};else geserX={x:e.clientX,dari:arahTuju}});
+R.domElement.addEventListener('pointermove',e=>{if(geserX)arahTuju=max(-.26,min(.26,geserX.dari-(e.clientX-geserX.x)/innerWidth*.8));if(!tekan)return;tekan.jarak+=Math.hypot(e.clientX-tekan.x,e.clientY-tekan.y);tekan.x=e.clientX;tekan.y=e.clientY;
   if(tekan.jarak>70){tekan.jarak=0;tekan.usap=true;const b=kena(e);if(b&&b!=='kaki'&&!b.startsWith('pipi')&&!(aksi==='geli'&&tAksi<.9))reaksi(b,true)}});
 addEventListener('pointerup',()=>{if(tekan&&!tekan.usap)reaksi(tekan.b,false);tekan=null});
 addEventListener('pointercancel',()=>tekan=null);
@@ -606,7 +613,7 @@ function beliAks(id){if(!bangun())return;audio();const [,,n]=AKSESORI.find(a=>a[
 function lembar(html){$('isiLembar').innerHTML=html;$('lembar').hidden=false}
 function tutupLembar(){$('lembar').hidden=true;main=null;isi()}
 const acak=a=>a.map(x=>[random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-function selesai(koin,pesan){tutupLembar();ubah({koin,senang:min(25,koin*2),energi:-6});tambahXp(10);mulai('joget',3);hambur(['🎉','⭐'],10,'kepala');say(pesan,3500)}
+function selesai(koin,pesan){tutupLembar();catatMisi('main');ubah({koin,senang:min(25,koin*2),energi:-6});tambahXp(10);mulai('joget',3);hambur(['🎉','⭐'],10,'kepala');say(pesan,3500)}
 function tebakWarna(){if(!bangun())return;audio();if(S.energi<10){say('Rayya capek. Tidur dulu yuk.');return}
   const W=[['MERAH','#e8485c'],['BIRU','#3f8fd6'],['HIJAU','#4a9a62'],['KUNING','#ffd23f'],['UNGU','#8a5cd6'],['ORANYE','#f58a2b'],['PINK','#ff7fb0'],['COKELAT','#9a6a45']];
   let babak=0,benar=0;main={tick(){}};isi();
@@ -641,9 +648,46 @@ function hadiah(){audio();
   lembar(`<h2>Hadiah hari ini</h2><div style="font-size:96px;line-height:1.1">🎁</div><div>Hari ke-${runtun} berturut-turut</div><button class="besar" data-a>Buka hadiah</button><button data-x style="background:none;min-height:40px">Nanti saja</button>`);
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true};
   $('isiLembar').querySelector('[data-a]').onclick=()=>{$('lembar').hidden=true;S.hadiah=hariIni();S.runtun=runtun;ubah({koin,senang:10});hambur(['🪙','🎉','⭐'],16,'kepala');mulai('lompat',1.2);say(`Dapat ${koin} koin!`,3500);[523,659,784,1046].forEach((f,i)=>nada(f,f,.2,i*.12,'triangle',.4))}}
-setTimeout(()=>{if(S.hadiah!==hariIni()&&!main&&!tidur&&$('cek').hidden)hadiah()},2500);
+setTimeout(()=>{if(S.kenal&&S.hadiah!==hariIni()&&!main&&!tidur&&$('cek').hidden&&$('lembar').hidden)hadiah()},2500);
+
+/* ---------- ruangan 3D: model hasil Blender dengan cahaya yang sudah dipanggang ke tekstur ---------- */
+const rumah=new Map();let rumahKini=null;
+function pasangRumah(){
+  const nama=ruang,ada=rumah.get(nama);
+  for(const [n,o] of rumah)if(o&&o.scene_)o.scene_.visible=n===nama;
+  rumahKini=ada&&ada.scene_?ada:null;$('ruang').classList.toggle('tiga',!!rumahKini);gelapkan();
+  if(ada)return;const w={};rumah.set(nama,w);
+  new GLTFLoader().load('ruang/'+nama+'.glb',g_=>{const sc=g_.scene;w.bahan=[];sc.scale.setScalar(H);
+    sc.traverse(o=>{if(!o.isMesh)return;const lama=o.material,m=new T.MeshBasicMaterial({map:lama.map||lama.emissiveMap,side:T.DoubleSide,toneMapped:false});if(m.map)m.map.anisotropy=4;o.material=m;o.frustumCulled=false;w.bahan.push(m)});
+    w.scene_=sc;scene.add(sc);if(ruang===nama)pasangRumah();else sc.visible=false},undefined,()=>rumah.delete(nama))}
+function gelapkan(){if(rumahKini)for(const m of rumahKini.bahan)m.color.set(tidur?'#565d8f':'#ffffff')}
+lantai.position.y=H*.012;
+/* geser layar di bagian kosong untuk melihat-lihat ruangan */
+let geserX=null,arah=0,arahTuju=0;
+addEventListener('pointerup',()=>geserX=null);addEventListener('pointercancel',()=>geserX=null);
 
 /* ---------- ruangan ---------- */
+/* misi harian: tiga tugas, berganti tiap hari */
+const MISI=[['makan','🍎','Beri makan 2 kali',2,15],['mandi','🛁','Mandikan Rayya',1,10],['silat','🥋','Latihan silat 3 kali',3,20],['joget','💃','Ajak joget',1,10],['elus','💖','Sentuh atau elus 5 kali',5,10],['main','🎨','Selesaikan 1 permainan',1,20],['tidur','🌙','Tidurkan Rayya',1,10]];
+function misiKini(){const h=hariIni();if(!S.misi||S.misi.h!==h){let n=0;for(const c of h)n=(n*31+c.charCodeAt(0))%9973;const pilih=[];for(let i=0;pilih.length<3;i++){const k=(n+i*3)%MISI.length;if(!pilih.includes(k))pilih.push(k)}S.misi={h,pilih,isi:[0,0,0],ambil:[false,false,false]}}return S.misi}
+function catatMisi(jenis){const m=misiKini();m.pilih.forEach((k,i)=>{const x=MISI[k];if(x[0]!==jenis||m.isi[i]>=x[3])return;if(++m.isi[i]===x[3]){setTimeout(()=>{say('Misi selesai! Ambil hadiahnya di 📋',3500);nada(880,1320,.3,0,'triangle',.4)},900)}});hud();lencana()}
+function lencana(){const m=misiKini();const n=m.pilih.filter((k,i)=>m.isi[i]>=MISI[k][3]&&!m.ambil[i]).length;$('nMisi').textContent=n||''}
+function bukaMisi(){audio();if(main)return;const m=misiKini();
+  lembar(`<h2>Misi hari ini</h2>${m.pilih.map((k,i)=>{const [,ikon,teks,butuh,koin]=MISI[k],ok=m.isi[i]>=butuh;return `<div class="misi"><b>${ikon}</b><div>${teks}<div class="bar"><i style="width:${m.isi[i]/butuh*100}%"></i></div></div><button data-m="${i}" ${ok&&!m.ambil[i]?'':'disabled'}>${m.ambil[i]?'✅':koin+'🪙'}</button></div>`}).join('')}<button class="besar" data-x>Tutup</button>`);
+  $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true};
+  for(const b of $('isiLembar').querySelectorAll('[data-m]'))b.onclick=()=>{const i=+b.dataset.m,koin=MISI[m.pilih[i]][4];if(m.ambil[i])return;m.ambil[i]=true;ubah({koin,senang:6});tambahXp(12);hambur(['🪙','⭐'],10,'kepala');lencana();bukaMisi()}}
+$('bMisi').onclick=bukaMisi;
+/* tombol bantuan: menunjukkan apa yang paling dibutuhkan Rayya sekarang */
+function saran(){const b=$('bantu2');if(main||tidur||aksi||!$('lembar').hidden||$('pilih').scrollHeight<0){b.hidden=true;return}
+  const k=[['kenyang','dapur','🍎 Rayya lapar'],['bersih','mandi','🛁 Rayya mau mandi'],['energi','kamar','🌙 Rayya ngantuk'],['senang','main','💖 Ajak Rayya main']].filter(x=>S[x[0]]<45&&x[1]!==ruang).sort((p,q)=>S[p[0]]-S[q[0]])[0];
+  b.hidden=!k;if(k){b.textContent=k[2]+' · ketuk';b.onclick=()=>{pindah(k[1]);b.hidden=true}}}
+setInterval(saran,1500);
+/* perkenalan singkat, hanya sekali */
+function kenalan(i=0){const K=[['👆','Sentuh Rayya','Ketuk kepala, pipi, perut, atau kakinya. Usap kepalanya supaya senang. Geser bagian kosong untuk melihat-lihat ruangan.'],['🎤','Ajak bicara','Tahan tombol mikrofon, bicara, lalu lepas. Rayya akan menirukanmu.'],['📋','Urus setiap hari','Lihat lingkaran di atas, pindah ruangan lewat tombol bawah, dan selesaikan misi untuk dapat koin.']];
+  const [ikon,judul,teks]=K[i];lembar(`<div style="font-size:72px;line-height:1.1">${ikon}</div><h2>${judul}</h2><div>${teks}</div><button class="besar" data-a>${i<2?'Lanjut':'Ayo main!'}</button>`);
+  $('isiLembar').querySelector('[data-a]').onclick=()=>{audio();if(i<2)kenalan(i+1);else{$('lembar').hidden=true;S.kenal=true;hud()}}}
+setTimeout(()=>{lencana();if(!S.kenal)kenalan()},600);
+
 /* latar dirender di Blender dengan kamera yang sama: mendatar, jarak 2,9 × tinggi tokoh, lebar bingkai 3 × tinggi.
    Di gambar, titik lantai di bawah kaki tokoh ada di tengah, pada 72,5% dari atas. */
 let dIsi=0;
@@ -655,7 +699,7 @@ function gambarRuang(w,h,lt){
   const t=Math.tan(cam.fov*PI/360),pxH=H*h/(2*t*(bidik?bidik.d:H*2.9));
   let lebar=max(3*pxH,w);lebar=max(lebar,lt/.725*1.5,(h-lt)/.275*1.5);const tinggi=lebar/1.5;
   Object.assign(im.style,{width:lebar+'px',height:tinggi+'px',left:(w-lebar)/2+'px',top:lt-tinggi*.725+'px'});
-  el.classList.toggle('gelap',!!tidur)}
+  el.classList.toggle('gelap',!!tidur);pasangRumah()}
 function tombol(ikon,nama,fn,aktif){const b=document.createElement('button');b.type='button';b.innerHTML=`<b>${ikon}</b>${nama}`;if(aktif)b.setAttribute('aria-pressed','true');b.onclick=fn;$('pilih').append(b)}
 let lemari=false,silatBuka=false;
 /* jurus disusun dari pose kunci; perpindahannya dilebur halus */
@@ -738,7 +782,7 @@ function tangkisBola(){if(!bangun())return;if(S.energi<10){say('Rayya capek. Tid
       if(abs(selisih)<.22){b.pukul=b.t;kena_++;beruntun++;tanda_.hidden=true;nada(180,70,.14,0,'square',.35);nada(700,1100,.16,.05,'triangle',.3);hambur([abs(selisih)<.09?'🌟':'💥'],abs(selisih)<.09?6:3,'dada');if(abs(selisih)<.09)say('Sempurna!',700);tambahLatihan(1)}
       else{b.lepas=true;beruntun=0;say(selisih<0?'Terlalu cepat!':'Terlambat!',700)}}};
   isi()}
-function silat(n){if(!bangun())return;if(S.energi<8){say('Rayya capek. Tidur dulu yuk.');return}audio();const u=JURUS[n]||[[1,null]];mulai('silat_'+n,u[u.length-1][0]);langkah=0;tambahLatihan(1);
+function silat(n){if(!bangun())return;if(S.energi<8){say('Rayya capek. Tidur dulu yuk.');return}audio();const u=JURUS[n]||[[1,null]];mulai('silat_'+n,u[u.length-1][0]);langkah=0;tambahLatihan(1);catatMisi('silat');
   if(n==='harimau'){suku(300,180,500,.5,.3,.6);}
   const UCAP={monyet:'Jurus monyet! Uu aa uu aa!',pencak:'Salam pencak silat.',beruntun:'Tendangan beruntun!',terbang:'Tendangan terbang! Hiyaaa!',pamungkas:'Jurus pamungkas sabuk hitam!'};
   if(n==='monyet')for(let i=0;i<6;i++)suku(i%2?820:520,i%2?520:820,1200,.12,i*.17,.45);
@@ -791,7 +835,7 @@ function makan([ikon,nama,harga,gizi]){
   const m=bone.kepala.getWorldPosition(new T.Vector3());m.y+=H*.07;m.project(cam);
   const w=stage.clientWidth,h=stage.clientHeight;terbang(ikon,w/2-22,h-140,(m.x+1)/2*w-22,(1-m.y)/2*h-22,700);
   ubah({koin:-harga});mulai('makan',2.6);
-  setTimeout(()=>{for(let i=0;i<5;i++)nada(190,90,.1,i*.3,'square',.08);hambur(ikon==='🍦'?['💖','🍦']:['✨',ikon],6,'kepala');hmm();tambahXp(5);ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},700)}
+  setTimeout(()=>{for(let i=0;i<5;i++)nada(190,90,.1,i*.3,'square',.08);hambur(ikon==='🍦'?['💖','🍦']:['✨',ikon],6,'kepala');hmm();tambahXp(5);catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},700)}
 
 /* ---------- mandi ---------- */
 const busa=new T.Group();scene.add(busa);const gBusa=new T.SphereGeometry(1,14,10),mBusa=new T.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.85,roughness:.3,emissive:'#bfe6ff',emissiveIntensity:.25});
@@ -804,12 +848,12 @@ function mandi(){if(!bangun()||aksi==='mandi')return;audio();
 let tRebah;
 function lampu(){audio();tidur=!tidur;aksi=null;busa.clear();clearTimeout(tRebah);$('malam').style.opacity=tidur?.82:0;
   const atur=()=>{rebah=tidur;$('malam').style.opacity=tidur?.45:0;aturBenda();ukur()};
-  if(tidur){matikanMic(true);say('Selamat tidur…');nada(500,250,.6);tRebah=setTimeout(atur,850)}else{say('Selamat pagi!');nada(350,800,.4);atur()}
+  gelapkan();if(tidur){catatMisi('tidur');matikanMic(true);say('Selamat tidur…');nada(500,250,.6);tRebah=setTimeout(atur,850)}else{say('Selamat pagi!');nada(350,800,.4);atur()}
   isi()}
 
 /* ---------- main ---------- */
 const skor=$('skor');
-function joget(){if(!bangun())return;if(S.energi<8){say('Rayya capek.');return}audio();mulai('joget',14);tKlip=0;klip=null;say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');const lagu=[523,659,784,659,880,784,659,587];for(let i=0;i<min(96,Math.floor(dAksi*4));i++){nada(lagu[i%8],lagu[i%8],.2,i*.25);if(i%2===0)nada(130,60,.15,i*.25,'sine',.3)}hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
+function joget(){if(!bangun())return;if(S.energi<8){say('Rayya capek.');return}audio();mulai('joget',14);tKlip=0;klip=null;catatMisi('joget');say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');const lagu=[523,659,784,659,880,784,659,587];for(let i=0;i<min(96,Math.floor(dAksi*4));i++){nada(lagu[i%8],lagu[i%8],.2,i*.25);if(i%2===0)nada(130,60,.15,i*.25,'sine',.3)}hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
 
 /* ---------- baju: lemari yang sama dengan avatar di Jalan-jalan Bandung ---------- */
 const BAJU=[
@@ -957,7 +1001,7 @@ let lx=0,ly=0;
 const halus=x=>x*x*(3-2*x), lonceng=x=>sin(PI*max(0,min(1,x)));
 R.setAnimationLoop(now=>{
   const dt=min(.05,(now-lalu)/1000);lalu=now;const t=now/1000;
-  if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();ubah({bersih:100,senang:4});say('Sudah bersih!');tambahXp(8);hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
+  if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();ubah({bersih:100,senang:4});say('Sudah bersih!');tambahXp(8);catatMisi('mandi');hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
   if(main)main.tick(now,dt);
   const p=aksi?tAksi/dAksi:0,e=aksi?halus(min(1,tAksi*3.5,(dAksi-tAksi)*3.5)):0;
   const napas=sin(t*2.1),geser=sin(t*.8)+sin(t*.37)*.5;
@@ -1080,8 +1124,10 @@ R.setAnimationLoop(now=>{
   bolaM.visible=ruang==='taman';if(bolaM.visible){const k=tBola<.42?0:(tBola-.42),terbangBola=tBola>=0&&k>0;
     bolaM.position.set(H*(.17+(terbangBola?k*.35:0)),H*(.075+(terbangBola?abs(sin(k*4.2))*max(0,.55-k*.2):0)),H*(.2-(terbangBola?k*.7:0)));bolaM.rotation.x=-k*9}
   if(bidik){const mauDekat=rebah||main?0:/^(makan|elus|cubit|geleng)/.test(aksi||'')?1:/^(silat|joget|lompat|tendang|aduh)/.test(aksi||'')?-.22:dengar?.3:0;
-    dekat+=(mauDekat-dekat)*min(1,dt*3.5);const fy=bidik.yc+max(0,dekat)*(H*.78-bidik.yc),fd=bidik.d*(1-.36*dekat);cam.position.set(0,fy,fd);cam.lookAt(0,fy,0);cam.updateMatrixWorld();
-    const lantaiKini=(1-vP.set(0,0,0).project(cam).y)/2*bidik.h;$('ruang').style.transform=`translateY(${lantaiKini-bidik.lt}px) scale(${max(1,bidik.d/fd)})`}
+    dekat+=(mauDekat-dekat)*min(1,dt*3.5);const fy=bidik.yc+max(0,dekat)*(H*.78-bidik.yc),fd=bidik.d*(1-.36*dekat);if(main)arahTuju=0;else if(!geserX)arahTuju*=1-min(1,dt*.35);
+    arah+=(arahTuju+(rumahKini&&!main&&!rebah?sin(now/3600)*.022:0)-arah)*min(1,dt*5);
+    cam.position.set(sin(arah)*fd,fy,Math.cos(arah)*fd);cam.lookAt(0,fy,0);cam.updateMatrixWorld();
+    const lantaiKini=(1-vP.set(0,0,0).project(cam).y)/2*bidik.h;$('ruang').style.transform=rumahKini?'':`translateY(${lantaiKini-bidik.lt}px) scale(${max(1,bidik.d/fd)})`}
   ikatSabuk.visible=!rebah&&(silatBuka||/^silat_/.test(aksi||''))&&!bajuKini().rok;
   {const lepas=rebah||aksi==='mandi';for(const [id] of AKSESORI)pasangan[id].visible=!lepas&&S.pakai.includes(id);for(const c of cepol)c.visible=lepas||!S.pakai.some(x=>TUTUPCEPOL.includes(x))}
   terapkanKlip(dt);
