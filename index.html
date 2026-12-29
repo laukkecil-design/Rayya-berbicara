@@ -498,7 +498,7 @@ const VARIASI={pukul:['pukul','blok'],tendang:['tendang','martelo','kompas','ben
     if(tombol_)VARIASI[tombol_].push(n);else TARIAN.push([n,'🌴','Goyang capoeira'])}}
 const variasi=j=>silat(VARIASI[j][(giliran[j]=(giliran[j]===undefined?-1:giliran[j])+1)%VARIASI[j].length]);
 const mulai=(a,d)=>{const G=window.GERAK&&window.GERAK.klip;
-  if(G){if(a==='joget')d=min(14,(G[tarian]||G.joget).n/30);else if(a==='geli')d=gelak>=3?min(8,G.duduk.n/30):gelak===2?6.5:4;else if(a.startsWith('silat_')&&G[a.slice(6)])d=min(8,G[a.slice(6)].n/30);
+  if(G){if(a==='joget')d=min(14,(G[tarian]||G.joget).n/30);else if(a==='geli')d=gelak>=3?min(8,G.duduk.n/30):gelak===2?min(6.5,G.tawa2.n/30):4;else if(a.startsWith('silat_')&&G[a.slice(6)])d=min(8,G[a.slice(6)].n/30);
     else if(a==='lompat'&&G.lompat)d=min(3,G.lompat.n/30);else if(a==='aduhKaki'&&G.sakit)d=3.2;else if(a==='pusing'&&G.pusing)d=4.5;else if(a==='geleng'&&G.geleng)d=min(2.6,G.geleng.n/30);else if(a.startsWith('cubit')&&G.cubit)d=.55+min(3.4,G.cubit.n/30)}
   aksi=a;tAksi=0;dAksi=d};
 
@@ -1094,7 +1094,7 @@ function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=
   if(!a&&!dengar&&!amp){const u=performance.now()/1000;
     if(u>selingNanti){const d_=SELINGAN[giliranSeling++%SELINGAN.length];if(KLIP[d_]){seling=d_;selingUsai=u+min(5,KLIP[d_].d);selingNanti=selingUsai+7}else selingNanti=u+2}
     return u<selingUsai?seling:'idle'}
-  if(a==='geli')return gelak>=3?'duduk':'tawa1';
+  if(a==='geli')return gelak>=3?'duduk':gelak===2?'tawa2':'tawa';
   if(a.startsWith('silat_')){const n=a.slice(6);return KLIP[n]?n:null}
   return null}
 const bangku=new T.Group();bangku.visible=false;scene.add(bangku);
@@ -1113,8 +1113,8 @@ function terapkanKlip(dt){
     q.set(K.q[a],K.q[a+1],K.q[a+2],K.q[a+3]).normalize();qb.set(K.q[c],K.q[c+1],K.q[c+2],K.q[c+3]).normalize();q.slerp(qb,u);
     const m=nm.match(/^(lengan|siku|tangan)_([LR])$/);if(m)q.multiply(keT[m[2]])});
   /* gerak rekaman dibuat untuk orang dewasa: kepala diredam supaya wajah tetap terlihat */
-  const geli_=klip==='tawa1'||klip==='duduk',redamK=geli_?.85:klip==='idle'||klip==='toleh'||klip==='geser'||klip==='ngobrol'?.6:.4;
-  if(geli_){dunia.perut.slerp(dunia.badan,.6);dunia.dada.slerp(dunia.badan,.6)}
+  const geli_=klip==='tawa'||klip==='tawa2'||klip==='duduk',redamK=geli_?.85:klip==='idle'||klip==='toleh'||klip==='geser'||klip==='ngobrol'?.6:.4;
+  if(geli_){dunia.badan.slerp(qb.identity(),.45);dunia.perut.slerp(dunia.badan,.6);dunia.dada.slerp(dunia.badan,.6)}
   dunia.leher.slerp(dunia.dada,redamK);dunia.kepala.slerp(dunia.dada,redamK);
   for(const k of ['L','R'])dunia['tangan_'+k].slerp(dunia['siku_'+k],.6);
   /* bahu hanya ikut separuh, supaya kaus di ketiak tidak tertarik robek */
