@@ -11,9 +11,19 @@ let tekan=null,ketukKepala=[],gelak=0,gelakLalu=0;
 function kena(e){const r=R.domElement.getBoundingClientRect();titik.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(titik,cam);
   const h=ray.intersectObjects(meshes,false)[0];if(!h)return null;const y=h.point.y/H,x=h.point.x/H;
   return y>.93?'kepala':y>.69?(x<0?'pipiKiri':'pipiKanan'):y>.56?'dada':y>.36?'perut':'kaki'}
+/* suara anime (rekaman CC0, lihat suara/SUMBER.txt); bila belum termuat, pakai suara buatan */
+const ANIME={tawa:['tawa1','tawa2','tawa3'],kaget:['kaget1','kaget2','kaget3'],sapa:['hello','hey','what'],terima:['terima'],pagi:['pagi'],dadah:['dadah']},bufAnime={},giliranAnime={};
+let animeBunyi=false,animeDimuat=false;
+function muatAnime(){if(animeDimuat)return;animeDimuat=true;const a=audio();
+  for(const n of Object.values(ANIME).flat())fetch('suara/'+n+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(x=>new Promise((ya,tidak)=>a.decodeAudioData(x,ya,tidak))).then(b=>bufAnime[n]=b).catch(()=>{})}
+addEventListener('pointerdown',muatAnime,{once:true,capture:true});
+function anime(jenis){if(!S.suara||animeBunyi||sibuk)return true;const ada=ANIME[jenis].map(n=>bufAnime[n]).filter(Boolean);if(!ada.length)return false;
+  const k=giliranAnime[jenis]=((giliranAnime[jenis]===undefined?-1:giliranAnime[jenis])+1)%ada.length;
+  /* sedikit dipercepat supaya nadanya lebih imut */
+  animeBunyi=true;putar(ada[k],1.14).then(()=>animeBunyi=false);return true}
 /* diketuk lebih dari 5 kali berturut-turut: kabur, mengintip, lalu "ciluk... ba!" */
 let ketukBeruntun=0,ketukLalu=0,cilukSisi=1,cilukLangkah=0;
-function mulaiCiluk(){akhiriSantap();mulai('ciluk',5.6);cilukSisi=random()<.5?-1:1;cilukLangkah=0;say('Kabur… hihi!');suku(620,900,1400,.18,0,.5);
+function mulaiCiluk(){akhiriSantap();mulai('ciluk',5.6);cilukSisi=random()<.5?-1:1;cilukLangkah=0;say('Kabur… hihi!');if(!anime('tawa'))suku(620,900,1400,.18,0,.5);
   for(let i=0;i<7;i++)nada(300+i*25,180,.07,i*.15,'sine',.25)}
 function gerakCiluk(){if(aksi!=='ciluk'||rebah)return;const t=tAksi,sisi=cilukSisi;
   const lebarSetengah=cam.position.distanceTo(titikJaga.set(0,cam.position.y,0))*Math.tan(cam.fov*PI/360)*cam.aspect;
@@ -25,7 +35,7 @@ function gerakCiluk(){if(aksi!=='ciluk'||rebah)return;const t=tAksi,sisi=cilukSi
   else{const u=halus(3.6,4.1);x=sisi*intip*(1-u);miring=sisi*.38*(1-u);naik=sin(max(0,min(1,(t-3.6)/.55))*PI)*H*.14}
   tokoh.position.x=x;tokoh.position.y+=naik;tokoh.rotation.z=miring;tokoh.rotation.y=hadap;tokoh.updateMatrixWorld(true);
   if(cilukLangkah===0&&t>2.35){cilukLangkah=1;say('Ciluk…',0);ngomong('Ciluk')}
-  if(cilukLangkah===1&&t>3.6){cilukLangkah=2;say('Baaa!',2000);ngomong('Baa');suku(520,880,1500,.35,0,.7);tawa(6,620);hambur(['🎉','✨','💛'],14,'kepala',.1)}}
+  if(cilukLangkah===1&&t>3.6){cilukLangkah=2;say('Baaa!',2000);ngomong('Baa');if(!anime('tawa')){suku(520,880,1500,.35,0,.7);tawa(6,620)}hambur(['🎉','✨','💛'],14,'kepala',.1)}}
 function reaksi(b,usap){
   if(aksi==='ciluk')return;
   if(!usap){const kini_=performance.now();ketukBeruntun=kini_-ketukLalu<5000?ketukBeruntun+1:1;ketukLalu=kini_;
@@ -35,14 +45,14 @@ function reaksi(b,usap){
     ketukKepala=ketukKepala.filter(t=>now-t<2000);if(!usap)ketukKepala.push(now);
     if(ketukKepala.length>=4){ketukKepala=[];mulai('pusing',3.4);say('Aduh… pusing…');for(let i=0;i<9;i++)nada(900-i*40,600+i*30,.22,i*.25,'sine',.25);return}
     if(aksi==='pusing')return;
-    if(aksi!=='elus'){mulai('elus',2.4);say('Mmm… enak dielus.');hmm()}else dAksi=tAksi+1.6;
+    if(aksi!=='elus'){mulai('elus',2.4);say('Mmm… enak dielus.');if(!anime('sapa'))hmm()}else dAksi=tAksi+1.6;
     hambur(['💖','💕','✨'],usap?3:6,'kepala',.1)}
-  else if(b.startsWith('pipi')){giliranNgambek++;mulai(b==='pipiKiri'?'cubitKiri':'cubitKanan',3.6);say('Eh! Jangan cubit-cubit!');suku(700,980,1500,.16);setTimeout(()=>{if(aksi&&aksi.startsWith('cubit')){say('Hmph! Aku ngambek.');suku(480,300,600,.35,0,.55);hambur(['💢'],3,'kepala',.14)}},900)}
+  else if(b.startsWith('pipi')){giliranNgambek++;mulai(b==='pipiKiri'?'cubitKiri':'cubitKanan',3.6);say('Eh! Jangan cubit-cubit!');if(!anime('kaget'))suku(700,980,1500,.16);setTimeout(()=>{if(aksi&&aksi.startsWith('cubit')){say('Hmph! Aku ngambek.');suku(480,300,600,.35,0,.55);hambur(['💢'],3,'kepala',.14)}},900)}
   else if(b==='perut'||b==='dada'){
     gelak=now-gelakLalu<6000?(gelak%3)+1:1;gelakLalu=now;
-    mulai('geli',[2.2,2.8,3.8][gelak-1]);if(gelak===3)setTimeout(()=>suku(260,180,700,.18,0,.5),1500);say(['Hihi, geli!','Hahaha! Geli, ah!','HAHAHA! Ampun, ampun!'][gelak-1]);tawa(5+gelak*4,540+gelak*30);
+    mulai('geli',[2.2,2.8,3.8][gelak-1]);say(['Hihi, geli!','Hahaha! Geli, ah!','HAHAHA! Ampun, ampun!'][gelak-1]);if(!anime('tawa'))tawa(5+gelak*4,540+gelak*30);
     hambur(['😆','✨','💛','Ha!'],3+gelak*3,'badan',.12)}
-  else{mulai('aduhKaki',1.9);say('Aduh! Jempolku!');aduh();hambur(['💥','⭐'],4,'lutut_R')}
+  else{mulai('aduhKaki',1.9);say('Aduh! Jempolku!');if(!anime('kaget'))aduh();hambur(['💥','⭐'],4,'lutut_R')}
   ubah({senang:3});catatMisi('elus')}
 R.domElement.addEventListener('pointerdown',e=>{
   audio();if(main){if(main.ketuk)main.ketuk();return}

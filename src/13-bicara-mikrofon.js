@@ -28,7 +28,7 @@ function bukaMic(){
     const M={stream,src,proc,chunks:[],pre:[],bicara:false,hening:0,noise:.01};
     proc.onaudioprocess=ev=>{
       const x=new Float32Array(ev.inputBuffer.getChannelData(0));ev.outputBuffer.getChannelData(0).fill(0);
-      if((sibuk||tidur||main||ngoceh||(iringan&&iringan.nama))&&!tahan){M.chunks=[];M.pre=[];M.bicara=false;return}
+      if((sibuk||tidur||main||ngoceh||animeBunyi||(iringan&&iringan.nama))&&!tahan){M.chunks=[];M.pre=[];M.bicara=false;return}
       let e=0;for(const v of x)e+=v*v;e=Math.sqrt(e/x.length);
       const keras=e>max(.025,M.noise*3),dt=x.length/a.sampleRate;
       if(tahan){if(!M.bicara){M.bicara=true;M.chunks=M.pre.slice(-2);dengar=true;say('Rayya dengar…',0)}M.chunks.push(x);if(M.chunks.length*dt>12)selesaiBicara();return}

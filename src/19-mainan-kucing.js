@@ -25,7 +25,7 @@ const badut=new T.Group();kotakKejutan.add(badut);
   const kepala_=new T.Group();badut.add(kepala_);badut.userData.kepala=kepala_;bagian(kepala_,bulatan(.065),'#ffe0c2',0,0,0);for(const x of [-.022,.022])bagian(kepala_,bulatan(.01),'#2a1a14',x,.012,.06);
   bagian(kepala_,bulatan(.014),'#ff4f6d',0,-.012,.064);bagian(kepala_,new T.ConeGeometry(.045*H,.09*H,20),'#7b3fe4',0,.095,0);bagian(kepala_,bulatan(.015),'#ffd23f',0,.14,0)}
 const tutupKotak=new T.Group();tutupKotak.position.set(0,.152*H,-.07*H);kotakKejutan.add(tutupKotak);bagian(tutupKotak,bulatK(.18,.028,.15,.008),'#e8536f',0,.012,.07);
-function ketukKejutan(){if(kejut>0){kejut=.3;return}kejut=3.5;say('Kejutan!',1800);[392,523,659,784].forEach((f,i)=>nada(f,f*1.05,.14,i*.09,'square',.18));setTimeout(()=>tawa(5,640),450);hambur(['🎉','✨','⭐'],10,'kepala',.2);ubah({senang:4})}
+function ketukKejutan(){if(kejut>0){kejut=.3;return}kejut=3.5;say('Kejutan!',1800);[392,523,659,784].forEach((f,i)=>nada(f,f*1.05,.14,i*.09,'square',.18));setTimeout(()=>{if(!anime('kaget'))tawa(5,640)},450);hambur(['🎉','✨','⭐'],10,'kepala',.2);ubah({senang:4})}
 /* ayunan di taman */
 const ayunan=new T.Group();ayunan.visible=false;scene.add(ayunan);const ayunGerak=new T.Group();ayunan.add(ayunGerak);const PUNCAK=1.22;
 for(const x of [-.34,.34]){const t=bagian(ayunan,silinder(.022,1.28),'#e8735a',x,.62,-.14);t.rotation.z=x<0?-.05:.05}

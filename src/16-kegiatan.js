@@ -16,7 +16,7 @@ function catatMisi(jenis){if(jenis!==ingin)return;ingin=null;gelembung_.hidden=t
   setTimeout(()=>{const n=(S.stiker||0);S.stiker=n+1;hud();const x=STIKER[n%STIKER.length];
     const d=document.createElement('div');d.className='stikerBaru';d.textContent=x;document.body.append(d);
     d.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-40deg)'},{transform:'translate(-50%,-50%) scale(1.25) rotate(8deg)',offset:.3},{transform:'translate(-50%,-50%) scale(1)',offset:.65},{transform:'translate(calc(-50% - 42vw),calc(-50% - 42vh)) scale(.15)'}],{duration:2200,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>d.remove();
-    say('Horeee! Stiker baru!',2500);hambur(['⭐','🎉','💖'],16,'kepala');[523,659,784,1046,1318].forEach((f,i)=>nada(f,f,.2,i*.11,'triangle',.4));lencana()},1400)}
+    say('Horeee! Stiker baru!',2500);anime('terima');hambur(['⭐','🎉','💖'],16,'kepala');[523,659,784,1046,1318].forEach((f,i)=>nada(f,f,.2,i*.11,'triangle',.4));lencana()},1400)}
 /* gelembung mengikuti kepala; keinginan baru muncul setelah jeda */
 function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){gelembung_.style.visibility='hidden';return}
   if(!ingin){if((tIngin+=dt)>6)inginBaru();return}
@@ -24,7 +24,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 27</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 28</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -156,7 +156,7 @@ function isi(){
       BAJU.filter(b=>['kaus','kebaya','batik','piyama','hujan','dokter','astronot'].includes(b.id)).forEach(b=>tombol(`<img src="ikon/baju_${b.id}.png" alt="">`,b.n,()=>beliBaju(b.id),S.bajuId===b.id));
       AKSESORI.filter(a=>['topi','kacamata','mahkota'].includes(a[0])).forEach(([id,ikon,n,h])=>tombol(ikon,n,()=>beliAks(id),S.pakai.includes(id)))}
     else{tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',()=>{if(!bangun())return;tarian=TARIAN[giliranJoget++%TARIAN.length][0];joget()});tombol('👕','Baju',()=>{lemari=true;isi()})}}
-  if(ruang==='taman'){tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('🛝','Ayunan',naikAyunan);tombol('🤸','Lompat',()=>{if(!bangun())return;audio();mulai('lompat',1.2);nada(300,900,.3);ubah({senang:4,energi:-1})})}
+  if(ruang==='taman'){tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('🛝','Ayunan',naikAyunan);tombol('🤸','Lompat',()=>{if(!bangun())return;audio();mulai('lompat',1.2);nada(300,900,.3);anime('kaget');ubah({senang:4,energi:-1})})}
   if(ruang==='dapur')for(const m of MAKAN)tombol(m[0],m[1],()=>makan(m));
   if(ruang==='mandi')tombol('🧼','Gosok',mandi);
   if(ruang==='kamar')tombol(tidur?'☀️':'💡',tidur?'Bangun':'Matikan',lampu);
@@ -225,7 +225,7 @@ function makan([ikon,nama,harga,gizi]){
   akhiriSantap();const [n,besar]=SANTAP[ikon],model=(modelMakanan[n]||[]).filter(Boolean);
   santap={n,besar,model,sudah:0,sdk:n==='nasi'?sendok():null};if(santap.sdk)stage.append(santap.sdk);
   mulai('makan',3.5);
-  setTimeout(()=>{hambur(['💖','✨'],6,'kepala');hmm();catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},3000)}
+  setTimeout(()=>{hambur(['💖','✨'],6,'kepala');if(!anime('terima'))hmm();catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},3000)}
 
 /* ---------- mandi ---------- */
 const busa=new T.Group();scene.add(busa);const bahanGelembung=new T.SpriteMaterial({map:gbrGelembung,transparent:true,depthWrite:false});
@@ -245,7 +245,7 @@ function lampu(){audio();
   tidurkan()}
 function tidurkan(){tidur=!tidur;clearTimeout(tJubah);if(tidur)rupaSementara('piyama');else setTimeout(()=>{if(!tidur)rupa(bajuKini())},2500);aksi=null;busa.clear();clearTimeout(tRebah);$('malam').style.opacity=tidur?.82:0;
   const atur=()=>{rebah=tidur;$('malam').style.opacity=tidur?.28:0;aturBenda();ukur()};
-  gelapkan();if(tidur){catatMisi('tidur');matikanMic(true);say('Selamat tidur…');nada(500,250,.6);tRebah=setTimeout(atur,850)}else{say('Selamat pagi!');nada(350,800,.4);atur()}
+  gelapkan();if(tidur){catatMisi('tidur');matikanMic(true);say('Selamat tidur…');anime('dadah');nada(500,250,.6);tRebah=setTimeout(atur,850)}else{say('Selamat pagi!');anime('pagi');nada(350,800,.4);atur()}
   isi()}
 
 /* ---------- main ---------- */
