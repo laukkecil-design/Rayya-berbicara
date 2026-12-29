@@ -445,21 +445,31 @@ function sayu(x,a,turun,miring,lirik){g.save();g.beginPath();g.ellipse(x,450,78,
   g.strokeStyle='#3a1f18';g.lineCap='round';g.lineWidth=15;g.beginPath();g.moveTo(x-72,turun-miring*a*.75);g.quadraticCurveTo(x,turun-14,x+72,turun+miring*a*.75);g.stroke();
   g.lineWidth=7;g.beginPath();g.moveTo(x+a*68,turun+miring*.7);g.lineTo(x+a*90,turun+miring*.7-12);g.stroke()}
 const BX=272,BY=606,BW=150,BH=74;
-function potongBibir(img){const c=document.createElement('canvas');c.width=BW;c.height=BH;const k=c.getContext('2d');k.drawImage(img,BX,BY,BW,BH,0,0,BW,BH);const d=k.getImageData(0,0,BW,BH),px=d.data;
-  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const i=(y*BW+x)*4,merah=px[i]-px[i+1],gelap=(px[i]+px[i+1]+px[i+2])/3,a=max(max(0,min(1,(merah-46)/22)),max(0,min(1,(178-gelap)/36)));
+function potongBibir(img){const c=document.createElement('canvas');c.width=BW;c.height=BH;const k=c.getContext('2d');k.drawImage(img,BX,BY,BW,BH,0,0,BW,BH);const d=k.getImageData(0,0,BW,BH),px=d.data,asal_=px.slice();
+  /* dipertajam: tiap titik dijauhkan dari rata-rata sekitarnya, lalu warnanya sedikit dihidupkan */
+  for(let y=2;y<BH-2;y++)for(let x=2;x<BW-2;x++){const i=(y*BW+x)*4,w=[0,0,0];
+    for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)for(let q=0;q<3;q++)w[q]+=asal_[i+(v*BW+u)*4+q]/25;
+    const n=[0,1,2].map(q=>asal_[i+q]+(asal_[i+q]-w[q])*1.1),rata=(n[0]+n[1]+n[2])/3;for(let q=0;q<3;q++)px[i+q]=rata+(n[q]-rata)*1.22}
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const i=(y*BW+x)*4,merah=asal_[i]-asal_[i+1],gelap=(asal_[i]+asal_[i+1]+asal_[i+2])/3,a=max(max(0,min(1,(merah-46)/22)),max(0,min(1,(178-gelap)/36)));
     const e=Math.hypot((x-75)/70,(y-31)/30);px[i+3]=255*a*max(0,min(1,(1.12-e)/.3))}
   k.putImageData(d,0,0);return c}
 const bibirAsli=potongBibir(asli),bibirSenyum=potongBibir(senangImg);
-/* gambar bibir asli, direkahkan sebesar buka (piksel); bentuknya melengkung, sudut bibir tetap menempel */
+const kanvasBibir=document.createElement('canvas');kanvasBibir.width=BW;kanvasBibir.height=BH+80;
 function mulutImut(sprite,buka=0,lebar=1,miring=0){
-  g.save();g.translate(347,636);g.scale(1,.62);const k=g.createRadialGradient(0,0,52,0,0,94);k.addColorStop(0,'#f0c8aa');k.addColorStop(1,'#f0c8aa00');g.fillStyle=k;g.beginPath();g.arc(0,0,94,0,7);g.fill();g.restore();
-  g.save();g.translate(347,636);g.rotate(miring);g.scale(1.18*lebar,1.18);
-  const cx=BW/2,belah=31,W=44,lengkung=x=>{const u=(x-cx)/W;return u*u<1?Math.sqrt(1-u*u):0},tinggi=x=>buka*lengkung(x),x0=-cx,y0=-belah;
-  if(buka>1){g.beginPath();for(let x=cx-W;x<=cx+W;x+=4)g[x===cx-W?'moveTo':'lineTo'](x0+x,y0+belah-2-tinggi(x)*.14);for(let x=cx+W;x>=cx-W;x-=4)g.lineTo(x0+x,y0+belah+1+tinggi(x));g.closePath();
-    const gr=g.createLinearGradient(0,-6,0,buka);gr.addColorStop(0,'#6b1f2a');gr.addColorStop(1,'#b04a55');g.fillStyle=gr;g.fill();g.save();g.clip();
-    if(buka>10){g.fillStyle='#fff8f3';g.beginPath();g.ellipse(0,-buka*.14-1,30,min(9,buka*.28),0,0,7);g.fill()}
-    g.fillStyle='#f48f98';g.beginPath();g.ellipse(0,buka+4,24,buka*.45,0,0,7);g.fill();g.restore()}
-  for(let x=0;x<BW;x+=3){g.drawImage(sprite,x,0,3,belah,x0+x,y0-tinggi(x+1.5)*.14,3.6,belah);g.drawImage(sprite,x,belah,3,BH-belah,x0+x,y0+belah+tinggi(x+1.5),3.6,BH-belah)}
+  g.save();g.translate(347,636);g.scale(1,.62);const k=g.createRadialGradient(0,0,58,0,0,104);k.addColorStop(0,'#f0c8aa');k.addColorStop(1,'#f0c8aa00');g.fillStyle=k;g.beginPath();g.arc(0,0,104,0,7);g.fill();g.restore();
+  g.save();g.translate(347,635);g.rotate(miring);g.scale(1.42*lebar,1.42);
+  const cx=BW/2,belah=31,W=44,lengkung=x=>{const u=(x-cx)/W;return u*u<1?Math.pow(1-u*u,.62):0},tinggi=x=>buka*.9*lengkung(x),x0=-cx,y0=-belah;
+  const atas=x=>y0+belah-1-tinggi(x)*.14,bawah=x=>y0+belah+1+tinggi(x);
+  if(buka>1){const rongga=()=>{g.beginPath();for(let x=cx-W;x<=cx+W;x+=1)g[x===cx-W?'moveTo':'lineTo'](x0+x,atas(x));for(let x=cx+W;x>=cx-W;x-=1)g.lineTo(x0+x,bawah(x));g.closePath()};
+    rongga();const gr=g.createLinearGradient(0,-4,0,buka);gr.addColorStop(0,'#4e101c');gr.addColorStop(1,'#98303f');g.fillStyle=gr;g.fill();g.save();g.clip();
+    if(buka>8){g.fillStyle='#fffaf6';g.beginPath();g.ellipse(0,-buka*.12-2,31,min(10,buka*.3)+2,0,0,7);g.fill()}
+    g.fillStyle='#ee7786';g.beginPath();g.ellipse(0,buka*.95+3,23,buka*.4,0,0,7);g.fill();g.restore();
+    rongga();g.strokeStyle='#a9505299';g.lineWidth=2.4;g.stroke()}
+  /* bibir disusun dulu di kanvas kecil selebar aslinya, baru diperbesar sekali, supaya tidak bergaris */
+  const lk=kanvasBibir.getContext('2d');lk.clearRect(0,0,BW,BH+80);
+  if(buka<=1)lk.drawImage(sprite,0,20);
+  else for(let x=0;x<BW;x++){const t=tinggi(x+.5);lk.drawImage(sprite,x,0,1,belah,x,20-t*.14,1,belah);lk.drawImage(sprite,x,belah,1,BH-belah,x,20+belah+t,1,BH-belah)}
+  g.imageSmoothingQuality='high';g.drawImage(kanvasBibir,x0,y0-20);
   g.restore()}
 function wajah(mulut,pejam,ceria,rasa='',fase=0){
   const m=Math.round(mulut*8)/8,f=rasa==='pusing'?Math.round(fase*10)%12:0,key=[m,pejam,ceria,rasa,f].join();if(key===lastFace)return;lastFace=key;
