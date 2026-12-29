@@ -697,6 +697,7 @@ function reaksi(b,usap){
 R.domElement.addEventListener('pointerdown',e=>{
   audio();if(main){if(main.ketuk)main.ketuk();return}
   if(tidur){say('Ssst… tekan ☀️ untuk membangunkan.');return}
+  if(kenaKucing(e)){ketukKucing();return}
   let b=kena(e);
   /* saat diketuk beruntun, ketukan yang sedikit meleset karena Rayya melompat tetap dihitung */
   if(!b&&ketukBeruntun>0&&performance.now()-ketukLalu<5000&&abs(e.clientX-innerWidth/2)<min(innerWidth,innerHeight*.6)*.3&&e.clientY>innerHeight*.15&&e.clientY<innerHeight*.86)b='perut';
@@ -1382,6 +1383,28 @@ const LAGU_TARI={joget:'hiphop',macarena:'latin',maraschino:'ceria',goyang1:'goy
 const laguKini=()=>!S.suara||document.hidden?null:tidur?'tidur':aksi==='joget'?(LAGU_TARI[tarian]||'capoeira'):aksi==='mandi'?'mandi':/^silat_(?!blok[TK])/.test(aksi||'')&&!main?'silat':null;
 function urusIringan(){if(!AC||AC.state!=='running'||!window.Musik)return;if(!iringan)iringan=Musik.pemain(AC,master);
   iringan.atur(laguKini());iringan.redam(!!(amp||ngoceh||sibuk));iringan.tik()}
+/* Oyen, kucing teman Rayya: duduk di samping, ikut joget, tidur di kaki ranjang, mengeong saat diketuk */
+const oyen=new T.Group();oyen.visible=false;scene.add(oyen);let oy=null,oySenang=0,oyKedip=2;
+new GLTFLoader().load('kucing.glb',g_=>{const sc=g_.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});oyen.add(sc);
+  oy={badan:sc.getObjectByName('badan'),kepala:sc.getObjectByName('kepala'),mata:sc.getObjectByName('mata'),pejam:sc.getObjectByName('pejam'),ekor:sc.getObjectByName('ekor')}},undefined,()=>{});
+function meong(){const a_=[720,560];suku(a_[0],a_[0]*1.25,1700,.16,0,.35);suku(a_[0]*1.25,a_[1],1100,.34,.15,.35)}
+function ketukKucing(){oySenang=1.8;meong();say('Meong!',1500);hambur(['💖','🐾'],5,'pinggul',-.1);catatMisi('elus')}
+const kenaKucing=e=>{if(!oy||!oyen.visible)return false;const r=R.domElement.getBoundingClientRect(),v=oyen.position.clone();v.y+=H*.13*oyen.scale.y/(H*.3);v.project(cam);
+  return Math.hypot(e.clientX-r.left-(v.x+1)/2*r.width,e.clientY-r.top-(1-v.y)/2*r.height)<Math.max(44,r.height*.065)};
+function gerakOyen(t,dt){oyen.visible=!!oy&&ruang!=='mandi'&&!main&&aksi!=='makan';if(!oyen.visible)return;
+  const setengah=cam.position.distanceTo(titikJaga.set(0,cam.position.y,0))*Math.tan(cam.fov*PI/360)*cam.aspect,tidurOy=rebah||tidur,joget_=aksi==='joget';
+  const besar=H*(rebah?.24:.27);oyen.scale.setScalar(besar);
+  if(rebah)oyen.position.set(H*.42,H*.54,H*.2);else oyen.position.set(-min(H*.36,setengah-H*.13),0,H*.13);
+  oyen.rotation.y=rebah?-.25:.32;oySenang=max(0,oySenang-dt);
+  let lompat_=0,goyang=0;
+  if(joget_){lompat_=abs(sin(t*PI*1.9))*H*.05;goyang=sin(t*PI*1.9)*.22}
+  if(oySenang>0)lompat_=abs(sin((1.8-oySenang)*PI*2.2))*H*.09*min(1,oySenang);
+  oyen.position.y+=lompat_;
+  if((oyKedip-=dt)<-.14)oyKedip=1.8+random()*3;
+  const merem=tidurOy||oySenang>0||oyKedip<0;oy.mata.visible=!merem;oy.pejam.visible=merem;
+  oy.badan.scale.y=tidurOy?.82+sin(t*1.6)*.025:1+sin(t*2.4)*.012;
+  oy.kepala.position.y=tidurOy?.3:.45;oy.kepala.rotation.z=tidurOy?.28:goyang+sin(t*.7)*.08+(oySenang>0?.25:0);oy.kepala.rotation.y=tidurOy?0:sin(t*.43)*.22;
+  oy.ekor.rotation.y=tidurOy?.15:sin(t*(joget_||oySenang>0?7:2.2))*.3}
 R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   const dt=min(.05,(now-lalu)/1000);lalu=now;const t=now/1000;
   if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();rupaSementara('jubah');clearTimeout(tJubah);tJubah=setTimeout(()=>{if(!tidur)rupa(bajuKini())},15000);ubah({bersih:100,senang:4});say('Sudah bersih!');tambahXp(8);catatMisi('mandi');hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
@@ -1516,6 +1539,7 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   {const lepas=rebah||aksi==='mandi';for(const [id] of AKSESORI)pasangan[id].visible=!lepas&&S.pakai.includes(id);const tutupi=hiasKepala();for(const c of cepol)c.visible=lepas||!(tutupi||S.pakai.some(x=>TUTUPCEPOL.includes(x)))}
   terapkanKlip(dt);
   jagaBingkai(dt);
+  gerakOyen(t,dt);
   gerakSantap();
   gerakCiluk();
   bangku.visible=klip==='duduk'&&bobot>.3&&!rebah;
