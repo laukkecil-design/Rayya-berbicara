@@ -894,7 +894,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 24</small><div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 25</small><div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -1317,7 +1317,7 @@ function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=
   if(a==='lompat')return 'lompat';if(a==='aduhKaki')return 'sakit';if(a==='pusing')return 'pusing';if(a==='geleng')return 'geleng';if(a.startsWith('cubit'))return tAksi>.55?(KLIP[NGAMBEK[giliranNgambek%3]]?NGAMBEK[giliranNgambek%3]:'cubit'):null;
   if(!a&&amp&&!dengar)return 'ngobrol';
   if(!a&&!dengar&&!amp){const u=performance.now()/1000;
-    if(ruang==='kamar'||S.energi<35){const v=u%17;if(v>4&&v<10&&KLIP.kuap)return 'kuap';if(v>12&&KLIP.kantuk)return 'kantuk'}
+    if(S.energi<35){const v=u%17;if(v>4&&v<10&&KLIP.kuap)return 'kuap';if(v>12&&KLIP.kantuk)return 'kantuk'}
     if(u>selingNanti){const d_=SELINGAN[giliranSeling++%SELINGAN.length];if(KLIP[d_]){seling=d_;selingUsai=u+min(5,KLIP[d_].d);selingNanti=selingUsai+7}else selingNanti=u+2}
     return u<selingUsai?seling:'idle'}
   if(a==='geli')return gelak>=3?'duduk':gelak===2?'tawa2':'tawa';
@@ -1624,7 +1624,7 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
       q.aLz=c(-2.05,-.2)*e+ay;q.sLx=c(0,-1.2)*e;q.aLx=c(0,-1.45)*e;q.sLz=c(0,1.3)*e;
       q.kx=(.32+k2(.8)*.06)*e*abs(d);q.ky=-d*.45*e;q.kz=d*.22*e;q.dz=-d*.14*e;q.bz=-d*.07*e;q.gz=d*.12*e;q.x=-d*.035*H*e;q.pLz=-.17*e;q.pRz=.17*e;q.lL=(.14+pantul*.18+max(0,d)*.25)*e;q.lR=(.14+pantul*.18+max(0,-d)*.25)*e;q.pLx=-q.lL*.45;q.pRx=-q.lR*.45}}
   if(tidur){pejam=true;ceria=false;m=0;for(const k in q)q[k]=0;q.kx=sin(t*1.3)*.025;q.kz=rebah?0:.12;q.aLz=-.02;q.aRz=.02;
-    ubah.z=(ubah.z||0)+dt;if(ubah.z>1){ubah.z=0;ubah({energi:3});terbang('💤',stage.clientWidth*.22,stage.clientHeight*.4,stage.clientWidth*.34,stage.clientHeight*.2,1600)}}
+    ubah.z=(ubah.z||0)+dt;if(ubah.z>1){ubah.z=0;ubah({energi:8});terbang('💤',stage.clientWidth*.22,stage.clientHeight*.4,stage.clientWidth*.34,stage.clientHeight*.2,1600)}}
   if(gaya()!==gayaLalu){gayaLalu=gaya();if(gayaLalu>=0){say(GAYA[gayaLalu][0]);hambur([GAYA[gayaLalu][1],'🎵'],6,'kepala',.1);if(gayaLalu===0)for(let i=0;i<4;i++)nada(420,820,.12,i*.3,'sine',.3)}}
   /* pegas: tiap sendi mengejar sasaran dengan kecepatan sendiri (pinggul dulu, lalu dada, kepala, siku) */
   if(rebah!==pegasRebah){pegasRebah=rebah;for(const k in q){posP[k]=q[k];vel[k]=0}}
