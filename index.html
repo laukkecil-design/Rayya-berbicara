@@ -151,6 +151,7 @@ footer{padding:0 6px calc(6px + env(safe-area-inset-bottom))}
   <button id="tutup">Tutup</button>
 </div></div>
 <script src="avatar-glb.js"></script>
+<script src="gerak.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -351,7 +352,11 @@ function wajah(mulut,pejam,ceria,rasa='',fase=0){
 
 /* ---------- keadaan ---------- */
 let aksi=null,tAksi=0,dAksi=0,tidur=false,sibuk=false,mulut=0,amp=null,dengar=false,main=null;
-const mulai=(a,d)=>{aksi=a;tAksi=0;dAksi=d};
+let tarian='joget',jogetBuka=false;
+const TARIAN=[['joget','🕺','Hip hop'],['macarena','💃','Macarena'],['maraschino','🍒','Maraschino']];
+const mulai=(a,d)=>{const G=window.GERAK&&window.GERAK.klip;
+  if(G){if(a==='joget')d=(G[tarian]||G.joget).n/30;else if(a==='geli')d=min(G.tawa.n/30,d<2.5?3.2:d<3?5:8);else if(a.startsWith('silat_')&&G[a.slice(6)])d=G[a.slice(6)].n/30}
+  aksi=a;tAksi=0;dAksi=d};
 
 /* ---------- bicara ---------- */
 function putar(buf,rate){return new Promise(res=>{const a=audio(),s=a.createBufferSource(),an=a.createAnalyser();an.fftSize=512;const d=new Float32Array(512);s.buffer=buf;s.playbackRate.value=rate;s.connect(an);an.connect(master);
@@ -755,12 +760,13 @@ function tangkisBola(){if(!bangun())return;if(S.energi<10){say('Rayya capek. Tid
       if(abs(selisih)<.22){b.pukul=b.t;kena_++;beruntun++;tanda_.hidden=true;nada(180,70,.14,0,'square',.35);nada(700,1100,.16,.05,'triangle',.3);hambur([abs(selisih)<.09?'🌟':'💥'],abs(selisih)<.09?6:3,'dada');if(abs(selisih)<.09)say('Sempurna!',700);tambahLatihan(1)}
       else{b.lepas=true;beruntun=0;say(selisih<0?'Terlalu cepat!':'Terlambat!',700)}}};
   isi()}
-function silat(n){if(!bangun())return;if(S.energi<8){say('Rayya capek. Tidur dulu yuk.');return}audio();const u=JURUS[n];mulai('silat_'+n,u[u.length-1][0]);langkah=0;tambahLatihan(1);
+function silat(n){if(!bangun())return;if(S.energi<8){say('Rayya capek. Tidur dulu yuk.');return}audio();const u=JURUS[n]||[[1,null]];mulai('silat_'+n,u[u.length-1][0]);langkah=0;tambahLatihan(1);
   if(n==='harimau'){suku(300,180,500,.5,.3,.6);}
   const UCAP={monyet:'Jurus monyet! Uu aa uu aa!',pencak:'Salam pencak silat.',beruntun:'Tendangan beruntun!',terbang:'Tendangan terbang! Hiyaaa!',pamungkas:'Jurus pamungkas sabuk hitam!'};
   if(n==='monyet')for(let i=0;i<6;i++)suku(i%2?820:520,i%2?520:820,1200,.12,i*.17,.45);
-  say(UCAP[n]?UCAP[n]:n==='harimau'?'Jurus harimau! Rawr!':n==='bangau'?'Jurus bangau. Lihat keseimbanganku!':n==='putar'?'Tendangan berputar!':n==='pukul'?'Hiyat! Terima pukulanku!':n==='tendang'?'Lihat tendanganku!':'Salam hormat. Ini jurusku.');tambahXp(6);ubah({senang:6,energi:-4,bersih:-2})}
-function geraSilat(q){const u=JURUS[aksi.slice(6)];let i=0;while(i<u.length-2&&tAksi>=u[i+1][0])i++;
+  say(n==='blok'?'Tangkis! Tidak kena!':UCAP[n]?UCAP[n]:n==='harimau'?'Jurus harimau! Rawr!':n==='bangau'?'Jurus bangau. Lihat keseimbanganku!':n==='putar'?'Tendangan berputar!':n==='pukul'?'Hiyat! Terima pukulanku!':n==='tendang'?'Lihat tendanganku!':'Salam hormat. Ini jurusku.');tambahXp(6);ubah({senang:6,energi:-4,bersih:-2})}
+function geraSilat(q){if(KLIP[aksi.slice(6)]){const n=aksi.slice(6),kena=n==='pukul'?[.18,.47]:n==='tendang'?[.5]:[.32];
+  while(langkah<kena.length&&tAksi>=dAksi*kena[langkah]){langkah++;suku(520+random()*120,330,1100,.14,0,.6);nada(200,60,.12,0,'square',.3);hambur(['💥'],1,n==='tendang'?'kaki_R':'tangan_R')}return}const u=JURUS[aksi.slice(6)];let i=0;while(i<u.length-2&&tAksi>=u[i+1][0])i++;
   const [t0,a]=u[i],[t1,b,pukulan]=u[i+1],u_=max(0,min(1,(tAksi-t0)/(t1-t0))),k=(u_+halus(u_))/2;
   const A=POSE[a]||null,B=b?POSE[b]:null;
   for(const key in q){const x=A?(A[key]||0)*(key==='y'?H:key==='z'?H:1):q[key],y=B?(B[key]||0)*(key==='y'?H:key==='z'?H:1):q[key];q[key]=x+(y-x)*k}
@@ -768,18 +774,19 @@ function geraSilat(q){const u=JURUS[aksi.slice(6)];let i=0;while(i<u.length-2&&t
 function isi(){
   const p=$('pilih'),geser=p.scrollLeft;p.textContent='';
   if(main)return;
+  if(jogetBuka&&ruang==='main'){tombol('✖️','Tutup',()=>{jogetBuka=false;isi()});for(const [id,ikon,nama] of TARIAN)tombol(ikon,nama,()=>{tarian=id;joget()});p.scrollLeft=geser;return}
   if(silatBuka&&(ruang==='main'||ruang==='taman')){const n_=sabuk(),B=SABUK[n_],lanjut=SABUK[n_+1];
     tombol('✖️','Tutup',()=>{silatBuka=false;isi()});
     tombol(`<span style="display:inline-block;width:34px;height:13px;border-radius:4px;background:${B[2]};border:2px solid #0003"></span>`,lanjut?`${S.latihan||0}/${lanjut[1]}`:'Hitam',()=>say(lanjut?`Sabuk ${B[0]}. ${lanjut[1]-(S.latihan||0)} latihan lagi ke sabuk ${lanjut[0]}.`:'Sabuk hitam! Semua jurus sudah terbuka.',4000));
     tombol('⚽','Tangkis',tangkisBola);
-    for(const [ikon,nama,id] of [['👊','Pukul','pukul'],['🦵','Tendang','tendang'],['🥋','Jurus','jurus'],['🐯','Harimau','harimau'],['🦩','Bangau','bangau'],['🌀','Putar','putar']])tombol(ikon,nama,()=>silat(id));
+    for(const [ikon,nama,id] of [['👊','Pukul','pukul'],['🦵','Tendang','tendang'],['🥋','Jurus','jurus'],['🐯','Harimau','harimau'],['🦩','Bangau','bangau'],['🌀','Putar','putar'],['🛡️','Blok','blok']])tombol(ikon,nama,()=>silat(id));
     SABUK.forEach((b,k)=>{if(!b[3])return;const [id,ikon,nama]=b[3];k<=n_?tombol(ikon,nama,()=>silat(id)):tombol('🔒',nama,()=>say(`${nama} terbuka di sabuk ${b[0]}.`,3500))});
     p.scrollLeft=geser;return}
   if(ruang==='main'){
     if(lemari){tombol('✖️','Tutup',()=>{lemari=false;isi()});
       BAJU.forEach(b=>tombol(`<span style="display:inline-block;width:40px;height:40px;border-radius:50%;background:${b.lg}"></span>`,b.n,()=>beliBaju(b.id),S.bajuId===b.id));
       AKSESORI.forEach(([id,ikon,n,h])=>tombol(ikon,n,()=>beliAks(id),S.pakai.includes(id)))}
-    else{tombol('🎁','Hadiah',hadiah);tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',joget);tombol('👕','Baju',()=>{lemari=true;isi()})}}
+    else{tombol('🎁','Hadiah',hadiah);tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',()=>{jogetBuka=true;isi()});tombol('👕','Baju',()=>{lemari=true;isi()})}}
   if(ruang==='taman'){tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('⚽','Bola',tendang);tombol('🫧','Gelembung',gelembung);tombol('🤸','Lompat',()=>{if(!bangun())return;audio();mulai('lompat',1.2);nada(300,900,.3);tambahXp(2);ubah({senang:4,energi:-1})})}
   if(ruang==='sekolah'){tombol('🎨','Warna',tebakWarna);tombol('🃏','Kartu',pasangKartu)}
   if(ruang==='dapur')for(const m of MAKAN)tombol(m[0],m[2]+'🪙',()=>makan(m));
@@ -789,7 +796,7 @@ function isi(){
 function pindah(r){
   if(main){say('Selesaikan dulu mainnya.');return}
   if(r===ruang)return;if(tidur)lampu();
-  ruang=r;lemari=false;silatBuka=false;aksi=null;busa.clear();
+  ruang=r;lemari=false;silatBuka=false;jogetBuka=false;aksi=null;busa.clear();
   for(const b of $('tab').children)b.setAttribute('aria-pressed',b.dataset.r===r);
   aturBenda();isi();ukur()}
 for(const [r,i,n] of [['main','🛋️','Ruang'],['dapur','🍽️','Dapur'],['mandi','🚿','Mandi'],['kamar','🛏️','Kamar'],['taman','🌳','Taman'],['sekolah','🏫','Sekolah']]){
@@ -824,7 +831,7 @@ function lampu(){audio();tidur=!tidur;aksi=null;busa.clear();clearTimeout(tRebah
 
 /* ---------- main ---------- */
 const skor=$('skor');
-function joget(){if(!bangun())return;if(S.energi<8){say('Rayya capek.');return}audio();mulai('joget',14);const lagu=[523,659,784,659,880,784,659,587];for(let i=0;i<56;i++){nada(lagu[i%8],lagu[i%8],.2,i*.25);if(i%2===0)nada(130,60,.15,i*.25,'sine',.3)}hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
+function joget(){if(!bangun())return;if(S.energi<8){say('Rayya capek.');return}audio();mulai('joget',14);tKlip=0;klip=null;say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');const lagu=[523,659,784,659,880,784,659,587];for(let i=0;i<min(96,Math.floor(dAksi*4));i++){nada(lagu[i%8],lagu[i%8],.2,i*.25);if(i%2===0)nada(130,60,.15,i*.25,'sine',.3)}hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
 
 /* ---------- baju: lemari yang sama dengan avatar di Jalan-jalan Bandung ---------- */
 const BAJU=[
@@ -906,11 +913,55 @@ bone.kepala.scale.setScalar(1.2);
 tokoh.updateMatrixWorld(true);
 const tapak=['L','R'].map(k=>{const b=bone['kaki_'+k],p=b.getWorldPosition(new T.Vector3());p.y=0;return [b,b.worldToLocal(p)]});let lantaiHalus=0;
 
+/* ---------- gerakan rekaman (Mixamo): rotasi tiap tulang relatif terhadap T-pose ---------- */
+const GERAK=window.GERAK||{tulang:[],klip:{}},KLIP={};
+for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p}}
+const INDUK={perut:'badan',dada:'perut',leher:'dada',kepala:'leher',bahu_L:'dada',bahu_R:'dada',lengan_L:'bahu_L',lengan_R:'bahu_R',siku_L:'lengan_L',siku_R:'lengan_R',tangan_L:'siku_L',tangan_R:'siku_R',lutut_L:'paha_L',lutut_R:'paha_R',kaki_L:'lutut_L',kaki_R:'lutut_R'};
+/* lengan avatar terbuka miring (A), rekaman dibuat dari lengan mendatar (T) */
+const keT={};
+for(const k of ['L','R']){const sisi=k==='L'?-1:1,asalnya=new T.Vector3(sisi*.16,-1,0).normalize().applyQuaternion(lurus[k].clone().invert());
+  keT[k]=new T.Quaternion().setFromUnitVectors(asalnya,new T.Vector3(sisi*.976,0,.22).normalize())}
+const tinggiPinggul=bone.paha_L.getWorldPosition(new T.Vector3()).y;
+const dunia={},qa=new T.Quaternion(),qb=new T.Quaternion(),pA=new T.Vector3(),pB=new T.Vector3();
+let klip=null,tKlip=0,bobot=0;
+/* pangkal paha ikut berputar bersama pinggul, supaya celana tidak terlepas dari baju */
+const pahaAsal={L:bone.paha_L.position.clone(),R:bone.paha_R.position.clone()},poros=bone.pinggul.position.clone();
+const pahaKembali=()=>{for(const k of ['L','R'])bone['paha_'+k].position.copy(pahaAsal[k])};
+function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=aksi||'';
+  if(a==='joget')return KLIP[tarian]?tarian:'joget';if(a==='geli')return 'tawa';if(a.startsWith('silat_')){const n=a.slice(6);return KLIP[n]?n:null}
+  if(!a&&!dengar&&!amp&&!tiruDiam)return 'idle';return null}
+const tiruDiam=false;
+function terapkanKlip(dt){
+  pahaKembali();
+  const mau=klipUntuk();
+  if(mau&&KLIP[mau]){if(mau!==klip){klip=mau;tKlip=0;if(bobot>.5)bobot=.35}else tKlip+=dt;bobot=min(1,bobot+dt/.3)}
+  else{bobot=max(0,bobot-dt/.3);tKlip+=dt}
+  if(!klip||bobot<=0||rebah)return;
+  const K=KLIP[klip],nT=GERAK.tulang.length;
+  let f=(aksi&&klip!=='idle'?tAksi:tKlip)*K.fps;f=klip==='idle'?f%(K.n-1):min(f,K.n-1.001);
+  const i=Math.floor(f),u=f-i,j=min(K.n-1,i+1),w=bobot*bobot*(3-2*bobot);
+  GERAK.tulang.forEach((nm,b)=>{const a=(i*nT+b)*4,c=(j*nT+b)*4,q=dunia[nm]||(dunia[nm]=new T.Quaternion());
+    q.set(K.q[a],K.q[a+1],K.q[a+2],K.q[a+3]).normalize();qb.set(K.q[c],K.q[c+1],K.q[c+2],K.q[c+3]).normalize();q.slerp(qb,u);
+    const m=nm.match(/^(lengan|siku|tangan)_([LR])$/);if(m)q.multiply(keT[m[2]])});
+  /* bahu hanya ikut separuh, supaya kaus di ketiak tidak tertarik robek */
+  for(const k of ['L','R'])dunia['bahu_'+k].slerp(dunia.dada,.5);
+  for(const nm of GERAK.tulang){const t=bone[nm],r=rest[nm];if(!t||!r)continue;const induk=INDUK[nm];
+    qa.copy(induk?dunia[induk]:qb.identity()).invert().multiply(dunia[nm]);
+    if(nm==='kepala'&&klip==='idle')qa.premultiply(qb.setFromEuler(E.set(ly*.14,lx*.34,0)));
+    qb.copy(r.p).invert().multiply(qa).multiply(r.p).multiply(r.q);t.quaternion.slerp(qb,w)}
+  qa.identity().slerp(dunia.pinggul,w);for(const k of ['L','R'])bone['paha_'+k].position.copy(pahaAsal[k]).sub(poros).applyQuaternion(qa).add(poros);
+  pA.fromArray(K.p[i]);pB.fromArray(K.p[j]);pA.lerp(pB,u);const lompat=pA.y>.04;
+  pB.set(pA.x*tinggiPinggul,pA.y*tinggiPinggul,pA.z*tinggiPinggul*.45);
+  tokoh.position.lerp(pB,w);tokoh.rotation.y*=1-w;
+  /* telapak tidak boleh tenggelam, dan tidak melayang saat tidak melompat */
+  tokoh.updateMatrixWorld(true);let rendah=1e9;for(const [t,p] of tapak)rendah=min(rendah,vP.copy(p).applyMatrix4(t.matrixWorld).y);
+  if(rendah<0||!lompat)tokoh.position.y-=rendah*w;}
+
 /* ---------- gerak ---------- */
 let lalu=performance.now(),kedip=2;
 const posP={},vel={},LAJU={ry:11,x:14,y:24,z:18,by:13,ky:11,kz:12};let pegasRebah=false;
 const GAYA=[['Lompat kelinci! Hop hop!','🐰'],['Goyang pinggul!','💃'],['Gelombang tangan!','🌊'],['Putar-putar!','🌀'],['Dab!','😎']];
-const gaya=()=>aksi==='joget'?Math.floor(tAksi/2.8)%5:-1;let gayaLalu=-1;
+const gaya=()=>aksi==='joget'&&!(window.GERAK&&window.GERAK.klip.joget)?Math.floor(tAksi/2.8)%5:-1;let gayaLalu=-1;
 /* diam tidak mematung: sesekali menoleh, memiringkan kepala, mengayun tangan, berjinjit */
 let iseng=null,tIseng=0,jeda=3;
 const tatap={x:0,y:0,sampai:0};
@@ -1047,10 +1098,11 @@ R.setAnimationLoop(now=>{
     const lantaiKini=(1-vP.set(0,0,0).project(cam).y)/2*bidik.h;$('ruang').style.transform=`translateY(${lantaiKini-bidik.lt}px) scale(${max(1,bidik.d/fd)})`}
   ikatSabuk.visible=!rebah&&(silatBuka||/^silat_/.test(aksi||''))&&!bajuKini().rok;
   {const lepas=rebah||aksi==='mandi';for(const [id] of AKSESORI)pasangan[id].visible=!lepas&&S.pakai.includes(id);for(const c of cepol)c.visible=lepas||!S.pakai.some(x=>TUTUPCEPOL.includes(x))}
+  terapkanKlip(dt);
   kepal(/^silat_(pukul|jurus|tendang|putar|beruntun|terbang|pamungkas|blok)/.test(aksi||''));
   if(!rasa&&!rebah){
     const a=aksi||'';
-    if(a==='joget')rasa=['senang','kedipSatu','nikmat','tawa','kedipSatu'][gaya()];
+    if(a==='joget')rasa=['senang','kedipSatu','nikmat','tawa'][Math.floor(tAksi/2)%4];
     else if(a.startsWith('silat_'))rasa=tAksi>dAksi-1.1?'senang':'semangat';
     else if(a==='makan')rasa=tAksi<.65?'kaget':'nikmat';
     else if(a==='mandi')rasa='nikmat';
@@ -1076,7 +1128,7 @@ $('suara').addEventListener('click',()=>{if(S.suara){nada(520,780,.2,0,'triangle
 say('Halo! Aku Rayya. Sentuh aku, atau tahan 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
-window.__neng={tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
+window.__neng={waktu:()=>[aksi,dAksi?tAksi/dAksi:0],klip:()=>[klip,bobot],tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
 </script>
 </body>
 </html>
