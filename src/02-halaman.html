@@ -1,0 +1,51 @@
+</style>
+</head>
+<body>
+<div id="putar" role="alert"><b>📱</b>Putar HP-nya ya</div>
+<main id="panggung">
+  <div id="ruang" aria-hidden="true"></div>
+  <div id="malam"></div>
+  <div id="kata" aria-live="polite">Sebentar, Rayya lagi siap-siap…</div>
+</main>
+<header>
+  <div id="butuh"></div>
+</header>
+<button id="ingin" hidden></button>
+<div id="skor" hidden></div>
+<div id="lembar" hidden><div id="isiLembar"></div></div>
+<nav class="sisi" id="kiri">
+  <button class="bulat" id="bMisi" aria-label="Album stiker"><img src="ikon/album.png" alt=""><small id="nMisi"></small></button>
+  <button class="bulat" id="bMic" aria-pressed="false" aria-label="Bicara"><img src="ikon/mik.png" alt=""><small id="ketMic">Bicara</small></button>
+  <button class="bulat" id="suara" aria-pressed="false" aria-label="Suara">🔊</button>
+</nav>
+
+<nav class="sisi" id="kanan"></nav>
+<footer>
+  <div id="pilih"></div>
+  <nav id="tab"></nav>
+</footer>
+<script src="avatar-glb.js"></script>
+<script src="musik.js"></script>
+<div id="gagal" hidden></div>
+<script>
+/* kalau ada yang gagal, tulis penyebabnya di layar supaya bisa difoto */
+function laporGagal(pesan){var g=document.getElementById('gagal');g.hidden=false;
+  g.innerHTML='<b>Game belum bisa dibuka di perangkat ini.</b><br>Foto layar ini lalu kirim.<br><small></small>';
+  g.querySelector('small').textContent=pesan+' | '+navigator.userAgent}
+window.addEventListener('error',function(e){if(!window.__siap)laporGagal(e.message||('gagal memuat '+((e.target&&e.target.src)||'berkas')))},true);
+window.addEventListener('unhandledrejection',function(e){if(!window.__siap)laporGagal(String(e.reason))});
+/* galat yang muncul saat bermain dicatat di perangkat ini saja (lima terakhir), tidak dikirim ke mana pun */
+function catatGalat(pesan){try{var d=JSON.parse(localStorage.getItem('rayya-galat')||'[]');pesan=String(pesan).slice(0,160);if(d.indexOf(pesan)<0){d.push(pesan);localStorage.setItem('rayya-galat',JSON.stringify(d.slice(-5)))}}catch(x){}}
+window.addEventListener('error',function(e){if(window.__siap&&e.message)catatGalat(e.message+' @'+(e.lineno||0))});
+window.addEventListener('unhandledrejection',function(e){if(window.__siap)catatGalat('janji: '+e.reason)});
+</script>
+<script src="vendor/three.js"></script>
+<script>
+(async function(){
+'use strict';
+const T=window.THREEX,{GLTFLoader,RoundedBoxGeometry}=T;
+const $=i=>document.getElementById(i), {sin,PI,min,max,random,abs}=Math;
+const stage=$('panggung');
+let siapBicara=false;
+const say=(t,ms=2600)=>{$('kata').textContent=t;if(ms&&t&&siapBicara)ngomong(t);clearTimeout(say.t);if(ms)say.t=setTimeout(()=>$('kata').textContent='',ms)};
+
