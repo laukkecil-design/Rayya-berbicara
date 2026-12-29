@@ -33,7 +33,7 @@ bagian(ayunan,silinder(.026,.78),'#e8735a',0,PUNCAK+.02,-.1).rotation.z=PI/2;
 ayunGerak.position.set(0,PUNCAK*H,0);
 for(const x of [-.19,.19])bagian(ayunGerak,silinder(.008,PUNCAK-.27),'#d9c29a',x,-(PUNCAK-.27)/2,-.03);
 bagian(ayunGerak,bulatK(.44,.045,.17,.015),'#b0754a',0,-(PUNCAK-.255),-.02);
-function naikAyunan(){if(!bangun())return;audio();if(aksi==='ayunan'){aksi=null;return}mulai('ayunan',12);say('Wiii! Ayun yang tinggi!');suku(520,900,1500,.5,0,.4);ubah({senang:8,energi:-3});catatMisi('main')}
+function naikAyunan(){if(!bangun())return;audio();if(aksi==='ayunan'){aksi=null;return}mulai('ayunan',12);say('Wiii! Ayun yang tinggi!');if(!anime('tawa'))suku(520,900,1500,.5,0,.4);ubah({senang:8,energi:-3});catatMisi('main')}
 const MAINAN=[{o:kulkas,ruang:'dapur',sisi:1,tinggi:.23,ketuk:ketukKulkas},{o:bolaMain,ruang:'main',sisi:1,tinggi:0,ketuk:ketukBola},{o:kotakKejutan,ruang:'kamar',sisi:1,tinggi:.12,ketuk:ketukKejutan}];
 function gerakMainan(t,dt){
   const ada=!rebah&&!tidur&&!main,setengah=tepiLayar(),tepi_=min(H*.34,setengah-H*.12);

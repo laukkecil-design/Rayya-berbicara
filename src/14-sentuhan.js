@@ -47,7 +47,7 @@ function reaksi(b,usap){
     if(aksi==='pusing')return;
     if(aksi!=='elus'){mulai('elus',2.4);say('Mmm… enak dielus.');if(!anime('sapa'))hmm()}else dAksi=tAksi+1.6;
     hambur(['💖','💕','✨'],usap?3:6,'kepala',.1)}
-  else if(b.startsWith('pipi')){giliranNgambek++;mulai(b==='pipiKiri'?'cubitKiri':'cubitKanan',3.6);say('Eh! Jangan cubit-cubit!');if(!anime('kaget'))suku(700,980,1500,.16);setTimeout(()=>{if(aksi&&aksi.startsWith('cubit')){say('Hmph! Aku ngambek.');suku(480,300,600,.35,0,.55);hambur(['💢'],3,'kepala',.14)}},900)}
+  else if(b.startsWith('pipi')){giliranNgambek++;mulai(b==='pipiKiri'?'cubitKiri':'cubitKanan',3.6);say('Eh! Jangan cubit-cubit!');if(!anime('kaget'))suku(700,980,1500,.16);setTimeout(()=>{if(aksi&&aksi.startsWith('cubit')){say('Hmph! Aku ngambek.');if(!anime('sapa'))suku(480,300,600,.35,0,.55);hambur(['💢'],3,'kepala',.14)}},900)}
   else if(b==='perut'||b==='dada'){
     gelak=now-gelakLalu<6000?(gelak%3)+1:1;gelakLalu=now;
     mulai('geli',[2.2,2.8,3.8][gelak-1]);say(['Hihi, geli!','Hahaha! Geli, ah!','HAHAHA! Ampun, ampun!'][gelak-1]);if(!anime('tawa'))tawa(5+gelak*4,540+gelak*30);
