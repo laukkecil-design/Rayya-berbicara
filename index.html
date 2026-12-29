@@ -1114,7 +1114,7 @@ function tidurkan(){tidur=!tidur;aksi=null;busa.clear();clearTimeout(tRebah);$('
 
 /* ---------- main ---------- */
 const skor=$('skor');
-function joget(){if(!bangun())return;audio();mulai('joget',14);tKlip=0;klip=null;catatMisi('joget');say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
+function joget(){if(!bangun())return;audio();mulai('joget',14);tKlip=0;klip=null;catatMisi('joget');say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');hambur(['🎵','🎶'],3,'kepala',.42);tambahXp(8);ubah({senang:14,energi:-6})}
 
 /* ---------- baju: lemari yang sama dengan avatar di Jalan-jalan Bandung ---------- */
 const BAJU=[
@@ -1232,7 +1232,7 @@ function pasangGerak(){if(!window.GERAK)return;GERAK=window.GERAK;
   for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p};
     if(n.startsWith('g_')&&!/angry|dismissing/.test(n))SELINGAN.push(n);
     if(n.startsWith('c_')){const tombol_=/martelo_do_chau|to_au/.test(n)?'salto':/martelo|rasteira|pontera|queshada|meia|chapa_2/.test(n)?'tendang':/ginga|capoeira|troca/.test(n)?null:'putar';
-      if(tombol_)VARIASI[tombol_].push(n);else TARIAN.push([n,'🌴','Goyang capoeira'])}}}
+      if(tombol_)VARIASI[tombol_].push(n)}}}
 {const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)}
 let seling='idle',selingUsai=0,selingNanti=performance.now()/1000+8,giliranSeling=0,giliranNgambek=0;
 const NGAMBEK=['cubit','g_angry_gesture','g_dismissing_gesture'];
@@ -1283,13 +1283,18 @@ function terapkanKlip(dt){
   if(geli_){batasi(dunia.badan,.28,qb.identity());batasi(dunia.perut,.14,dunia.badan);batasi(dunia.dada,.2,dunia.badan);dunia.perut.slerp(dunia.badan,.6);dunia.dada.slerp(dunia.badan,.6)}
   dunia.leher.slerp(dunia.dada,redamK);dunia.kepala.slerp(dunia.dada,redamK);
   if(geli_||klip==='kuap'){batasi(dunia.kepala,.38,qb.identity());batasi(dunia.leher,.3,qb.identity())}
+  /* wajah selalu terlihat: kecuali saat jungkir balik, kepala tidak boleh menunduk atau mendongak jauh */
+  {const atas_=new T.Vector3(0,1,0).applyQuaternion(dunia.kepala);
+    if(atas_.y>.45&&klip!=='duduk'&&klip!=='kantuk'){const depan=new T.Vector3(0,0,1).applyQuaternion(dunia.kepala),angguk=Math.asin(max(-1,min(1,depan.y))),mau=max(-.05,min(.2,angguk));
+      if(mau!==angguk){const datar=new T.Vector3(depan.x,0,depan.z).normalize(),baru=datar.multiplyScalar(Math.cos(mau));baru.y=sin(mau);
+        const putar_=new T.Quaternion().setFromUnitVectors(depan,baru);dunia.kepala.premultiply(putar_);dunia.leher.premultiply(new T.Quaternion().slerp(putar_,.5))}}}
   for(const k of ['L','R'])dunia['tangan_'+k].slerp(dunia['siku_'+k],.6);
   /* bahu hanya ikut separuh, supaya kaus di ketiak tidak tertarik robek */
   for(const k of ['L','R'])dunia['bahu_'+k].slerp(dunia.dada,.5);
   const kepalaSaja=klip==='kantuk';
   for(const nm of GERAK.tulang){const t=bone[nm],r=rest[nm];if(!t||!r||kepalaSaja&&nm!=='leher'&&nm!=='kepala')continue;const induk=INDUK[nm];
     qa.copy(induk?dunia[induk]:qb.identity()).invert().multiply(dunia[nm]);
-    if(nm==='kepala')qa.premultiply(qb.setFromEuler(E.set(.07,0,0)));
+    if(nm==='kepala'&&aksi!=='joget')qa.premultiply(qb.setFromEuler(E.set(.07,0,0)));
     if(nm==='kepala'&&!aksi&&klip==='idle')qa.premultiply(qb.setFromEuler(E.set(ly*.14,lx*.34,0)));
     qb.copy(r.p).invert().multiply(qa).multiply(r.p).multiply(r.q);t.quaternion.slerp(qb,w)}
   if(kepalaSaja)return;
@@ -1476,7 +1481,7 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
     if(klip==='kuap'){const fase=aksi==='kuap'?tAksi/dAksi:tKlip/6;m=max(0,sin(max(0,min(1,(fase-.2)/.6))*PI))}}
   if(!rasa&&!rebah){
     const a=aksi||'';
-    if(a==='joget')rasa=['girang','wow','melet','bintang','gemas'][Math.floor(tAksi/1.7)%5];
+    if(a==='joget')rasa=['senang','wow','senang','bintang','senang','melet'][Math.floor(tAksi/1.7)%6];
     else if(a.startsWith('silat_'))rasa=tAksi>dAksi-1.1?'senang':'semangat';
     else if(a==='makan')rasa=[.85,1.75,2.65].some(g_=>tAksi>g_-.32&&tAksi<g_+.03)?'kaget':'nikmat';
     else if(a==='mandi')rasa='nikmat';
