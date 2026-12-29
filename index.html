@@ -198,7 +198,7 @@ header,#kata:empty{display:none!important}
   #ingin{width:130px;height:130px;padding:18px}}
 /* tombol pilihan pindah ke kolom kedua bila layarnya pendek, tidak perlu digulir */
 #pilih{flex-wrap:wrap-reverse;align-items:flex-start;align-content:flex-start;width:auto;overflow:visible}
-@media(max-height:700px){#pilih{gap:6px;justify-content:flex-end}#pilih button{width:66px;min-width:66px;height:68px}#pilih b{width:48px;height:48px;line-height:48px}}
+@media(max-height:700px){#pilih{gap:6px}#pilih button{width:66px;min-width:66px;height:68px}#pilih b{width:48px;height:48px;line-height:48px}}
 #kiri #suara{width:48px;height:48px;margin-top:6px}#kiri #suara img{width:34px;height:34px}
 #bMic[aria-pressed=true]{animation:dengarkan 1s ease-in-out infinite}
 @keyframes dengarkan{0%,100%{box-shadow:0 0 0 4px #ff4d6d}50%{box-shadow:0 0 0 12px #ff4d6d44}}
@@ -210,6 +210,7 @@ header,#kata:empty{display:none!important}
 .sendok{width:96px;height:96px;z-index:2}
 #pilih.banyak{justify-content:flex-end;gap:6px}
 #pilih.banyak button{width:70px;min-width:70px;height:70px}#pilih.banyak b{width:52px;height:52px;line-height:52px}
+@media(max-height:700px){#pilih.banyak{gap:4px}#pilih.banyak button{width:56px;min-width:56px;height:56px}#pilih.banyak b{width:46px;height:46px;line-height:46px}#pilih.banyak button span{display:none}}
 /* wadah tombol tidak boleh menelan ketukan ke Rayya atau benda di belakangnya */
 #pilih{pointer-events:none}#pilih button{pointer-events:auto}
 </style>
