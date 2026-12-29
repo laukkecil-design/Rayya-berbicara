@@ -9,8 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Rayya">
 <meta name="claude:search" content="Game teman virtual 3D: anak perempuan bercepol menirukan suaramu, bereaksi saat disentuh, bisa diberi makan, dimandikan, ditidurkan, diajak joget, dan ganti baju. Permainan peliharaan virtual yang bisa bicara.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
+@font-face{font-family:'Baloo 2';font-weight:500;font-display:swap;src:url(font/500.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(font/700.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(font/800.woff2) format('woff2')}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -151,13 +153,13 @@ header{justify-content:center}
 #ingin::before,#ingin::after{content:'';position:absolute;border-radius:50%;background:#fff;border:3px solid #ffc531;width:16px;height:16px;left:-8px;bottom:2px}
 #ingin::after{width:9px;height:9px;left:-19px;bottom:-9px}
 #ingin img{width:100%;height:100%;object-fit:contain;animation:ayun 1.1s ease-in-out infinite alternate}#ingin span{font-size:52px}
-@keyframes ayun{to{margin-top:-7px}}
+@keyframes ayun{to{translate:0 -7px}}
 .stikerBaru{position:fixed;left:50%;top:45%;z-index:9;font-size:150px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 3px 0 #fff) drop-shadow(-3px -3px 0 #fff) drop-shadow(0 10px 14px #0006)}
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.album div{aspect-ratio:1;border-radius:16px;background:#eee4f7;color:#b9a6d6;display:grid;place-items:center;font-size:34px;font-weight:800}.album div.ada{background:#fff;font-size:44px;box-shadow:0 3px 8px #0002}
 @media(max-height:480px){#pilih b{width:38px;height:38px;line-height:38px}#tab b{width:32px;height:32px}#tab button span{display:none}#bMic img{width:40px;height:40px}#kiri #bMisi{width:52px;height:52px}#bMisi img{width:36px;height:36px}#ingin{width:68px;height:68px;padding:6px}}
 /* ikon 3D berdiri sendiri, tanpa lingkaran putih */
 .bulat,#pilih button,#tab button,#tab button[aria-pressed=true],.bulat[aria-pressed=true]{background:none;border:0;box-shadow:none;border-radius:18px;overflow:visible;color:#fff}
-.bulat img,#pilih img,#tab img,#ingin img{filter:drop-shadow(0 0 3px #fff9) drop-shadow(0 6px 4px #3a142866);transition:transform .15s}
+.bulat img,#pilih img,#tab img,#ingin img{transition:transform .15s}
 #pilih button:active img,#tab button:active img,.bulat:active img{transform:scale(1.2) rotate(-6deg)}
 #pilih button span,#tab button span,#bMic small{color:#fff;font-weight:800;text-shadow:0 0 3px #4a1f33,0 0 3px #4a1f33,0 2px 2px #4a1f33}
 #pilih b,#pilih b{width:62px;height:62px;line-height:62px}
@@ -171,11 +173,10 @@ header{justify-content:center}
 .bulat[aria-pressed=true]{background:radial-gradient(circle,#ff6f86ee 0 40%,#ff6f8600 70%)}
 #butuh button{background:conic-gradient(var(--c) calc(var(--v)*1%),#0000002e 0);border:0;box-shadow:0 4px 10px #3a142833}
 #butuh span{background:radial-gradient(circle at 40% 30%,#fff8,#ffffff33);padding:1px}
-#butuh img{transform:scale(1.14);filter:drop-shadow(0 3px 3px #3a142866)}
 #ingin,#ingin::before,#ingin::after{background:radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f);border-color:#fff}
 @media(max-height:480px){#pilih b{width:44px;height:44px;line-height:44px}#pilih button{width:62px;height:62px}#tab b{width:40px;height:40px}#tab button{width:54px;height:48px}#bMic img{width:42px;height:42px}#bMic{width:62px;height:62px}#kiri #bMisi img{width:40px;height:40px}}
 /* layar tenang: hanya yang dipakai */
-header,#kiri #suara,#kata:empty{display:none!important}
+header,#kata:empty{display:none!important}
 #pilih button span,#tab button span,#bMic small{display:none}
 .sisi,#pilih{top:calc(18px + env(safe-area-inset-top))}
 #pilih{gap:16px}#pilih button{height:70px;width:74px;min-width:74px}
@@ -184,8 +185,6 @@ header,#kiri #suara,#kata:empty{display:none!important}
 #ingin{width:80px;height:80px;padding:11px}#ingin span{font-size:40px}
 #kata{top:calc(10px + env(safe-area-inset-top))}
 /* kontras tinggi: warna pekat, garis putih lalu garis gelap di sekeliling ikon */
-.bulat img,#pilih img,#tab img{filter:saturate(1.5) contrast(1.18) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1px 1px 0 #3b1454) drop-shadow(-1px -1px 0 #3b1454) drop-shadow(0 5px 4px #2a0a3a99)}
-#ingin img{filter:saturate(1.5) contrast(1.2) drop-shadow(1px 1px 0 #3b1454) drop-shadow(-1px -1px 0 #3b1454)}
 #ingin,#ingin::before,#ingin::after{background:#fff;border-color:#3b1454}
 #tab button[aria-pressed=true]{background:radial-gradient(circle at 50% 45%,#ffd000 0 46%,#ff9f00 58%,#ff9f0000 72%)}
 #pilih button[aria-pressed=true]{background:#ffd000cc;border:3px solid #3b1454}
@@ -197,9 +196,20 @@ header,#kiri #suara,#kata:empty{display:none!important}
   #bMic{width:118px;height:118px}#bMic img{width:96px;height:96px}#kiri{gap:26px;left:18px}#kiri #bMisi{width:100px;height:100px}#kiri #bMisi img{width:88px;height:88px}
   footer{max-width:760px}#tab button{width:124px;height:116px}#tab b{width:100px;height:100px}
   #ingin{width:130px;height:130px;padding:18px}}
+/* tombol pilihan pindah ke kolom kedua bila layarnya pendek, tidak perlu digulir */
+#pilih{flex-wrap:wrap-reverse;align-items:flex-start;align-content:flex-start;width:auto;overflow:visible}
+@media(max-height:700px){#pilih{gap:6px;justify-content:flex-end}#pilih button{width:66px;min-width:66px;height:68px}#pilih b{width:48px;height:48px;line-height:48px}}
+#kiri #suara{width:48px;height:48px;margin-top:6px}#kiri #suara img{width:34px;height:34px}
+#bMic[aria-pressed=true]{animation:dengarkan 1s ease-in-out infinite}
+@keyframes dengarkan{0%,100%{box-shadow:0 0 0 4px #ff4d6d}50%{box-shadow:0 0 0 12px #ff4d6d44}}
+/* 7. HP miring: minta diputar tegak */
+#putar{position:fixed;inset:0;z-index:20;background:#f9ddcf;display:none;place-content:center;justify-items:center;gap:10px;font-weight:800;font-size:24px;text-align:center}
+#putar b{font-size:80px;animation:miring 1.4s ease-in-out infinite alternate}@keyframes miring{from{transform:rotate(90deg)}to{transform:rotate(0)}}
+@media(orientation:landscape) and (max-height:500px){#putar{display:grid}}
 </style>
 </head>
 <body>
+<div id="putar" role="alert"><b>📱</b>Putar HP-nya ya</div>
 <main id="panggung">
   <div id="ruang" aria-hidden="true"></div>
   <div id="malam"></div>
@@ -238,7 +248,6 @@ header,#kiri #suara,#kata:empty{display:none!important}
   <button id="tutup">Tutup</button>
 </div></div>
 <script src="avatar-glb.js"></script>
-<script src="gerak.js"></script>
 <div id="gagal" hidden></div>
 <script>
 /* kalau ada yang gagal, tulis penyebabnya di layar supaya bisa difoto */
@@ -493,9 +502,6 @@ let tarian='joget',jogetBuka=false;
 const TARIAN=[['joget','🕺','Hip hop'],['macarena','💃','Macarena'],['maraschino','🍒','Maraschino'],['goyang1','🌴','Goyang ayun'],['goyang2','🌴','Goyang lincah']];
 let giliranJoget=0;
 const VARIASI={pukul:['pukul','blok'],tendang:['tendang','martelo','kompas','bencao','terbang','bangau'],salto:['monyet','macaco','pamungkas'],putar:['putar','jurus','harimau']},giliran={};
-{const semua=Object.keys(window.GERAK?window.GERAK.klip:{}).filter(n=>n.startsWith('c_'));
-  for(const n of semua){const tombol_=/martelo_do_chau|to_au/.test(n)?'salto':/martelo|rasteira|pontera|queshada|meia|chapa_2/.test(n)?'tendang':/ginga|capoeira|troca/.test(n)?null:'putar';
-    if(tombol_)VARIASI[tombol_].push(n);else TARIAN.push([n,'🌴','Goyang capoeira'])}}
 const variasi=j=>silat(VARIASI[j][(giliran[j]=(giliran[j]===undefined?-1:giliran[j])+1)%VARIASI[j].length]);
 const mulai=(a,d)=>{const G=window.GERAK&&window.GERAK.klip;
   if(G){if(a==='joget')d=min(14,(G[tarian]||G.joget).n/30);else if(a==='geli')d=gelak>=3?min(8,G.duduk.n/30):gelak===2?min(6.5,G.tawa2.n/30):4;else if(a.startsWith('silat_')&&G[a.slice(6)])d=min(8,G[a.slice(6)].n/30);
@@ -520,13 +526,14 @@ $('ketik').onsubmit=e=>{e.preventDefault();audio();const t=$('teks').value.trim(
 /* ---------- mikrofon: TAHAN tombol untuk bicara, KETUK untuk mendengar terus ---------- */
 let mic=null,membuka=null,tahan=false,otomatis=false,tekanMic=0;
 function tandaMic(){const b=$('bMic');b.setAttribute('aria-pressed',!!(tahan||otomatis));b.classList.toggle('tahan',tahan);$('ketMic').textContent=tahan?'Dengar':otomatis?'Aktif':'Bicara'}
-function matikanMic(tetap){otomatis=tahan=false;if(!tetap){S.auto=false;hud()}
+function matikanMic(){otomatis=tahan=false;
   if(mic){mic.stream.getTracks().forEach(t=>t.stop());mic.proc.disconnect();mic.src.disconnect();mic=null}dengar=false;modeAudio('playback');tandaMic()}
 function bukaMic(){
   if(mic&&mic.stream.getAudioTracks()[0].readyState==='live')return Promise.resolve(true);
   return membuka||(membuka=(async()=>{
     let stream;try{audio();modeAudio('play-and-record');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
-    catch(e){modeAudio('playback');otomatis=tahan=false;tandaMic();$('cek').hidden=false;$('hasil').textContent=info()+'\nMikrofon gagal: '+e.name;say('Mikrofon belum bisa dipakai. Izinkan dulu, atau ketik saja.',5000);return false}
+    catch(e){modeAudio('playback');otomatis=tahan=false;tandaMic();lembar('<div style="font-size:84px;line-height:1.1">🎤</div><h2>Minta tolong Ayah atau Bunda, ya</h2><div>Mikrofon belum diizinkan. Buka izin mikrofon di pengaturan browser.</div><button class="besar" data-x>Oke</button>');
+      $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true};ngomong('Minta tolong Ayah atau Bunda, ya.');return false}
     const a=audio(),src=a.createMediaStreamSource(stream),proc=a.createScriptProcessor(2048,1,1);
     const M={stream,src,proc,chunks:[],pre:[],bicara:false,hening:0,noise:.01};
     proc.onaudioprocess=ev=>{
@@ -561,16 +568,14 @@ bMic.addEventListener('pointerdown',e=>{e.preventDefault();if(tidur){say('Ssst�
 function lepasMic(){if(!tahan)return;tahan=false;
   if(performance.now()-tekanMic<700){ /* ketukan singkat: nyalakan atau matikan dengar terus */
     if(otomatis){matikanMic();say('Mikrofon mati.');return}
-    otomatis=true;S.auto=true;hud();if(mic){mic.bicara=false;mic.chunks=[];dengar=false}say('Rayya mendengarkan terus. Ayo bicara!',3500);bukaMic()}
+    otomatis=true;if(mic){mic.bicara=false;mic.chunks=[];dengar=false}say('Rayya mendengarkan terus. Ayo bicara!',3500);bukaMic()}
   else selesaiBicara();
   tandaMic()}
 bMic.addEventListener('pointerup',lepasMic);bMic.addEventListener('pointercancel',lepasMic);
 bMic.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){tekanMic=performance.now();tahan=true;tandaMic();bukaMic()}});bMic.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')lepasMic()});
 bMic.addEventListener('contextmenu',e=>e.preventDefault());
-/* kalau sebelumnya "dengar terus", lanjutkan pada sentuhan pertama */
-addEventListener('pointerup',e=>{if(S.auto&&!otomatis&&!tidur&&!e.target.closest('#bMic,#bCek,#cek,#lembar')){otomatis=true;tandaMic();bukaMic()}});
-/* iPhone bisa menghentikan mikrofon saat aplikasi berpindah */
-addEventListener('visibilitychange',()=>{if(!document.hidden&&(otomatis||mic)){audio();if(otomatis){modeAudio('play-and-record');bukaMic()}}});
+/* demi privasi: mikrofon selalu mati saat game dibuka, dan dimatikan saat pindah aplikasi */
+addEventListener('visibilitychange',()=>{if(document.hidden)matikanMic();else audio()});
 
 /* ---------- cek suara dan mikrofon ---------- */
 function wav(detik,hz){const sr=22050,n=sr*detik|0,d=new DataView(new ArrayBuffer(44+n*2)),tulis=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
@@ -745,14 +750,6 @@ function tutupLembar(){$('lembar').hidden=true;main=null;isi()}
 /* bola di taman */
 const bolaM=new T.Mesh(new T.SphereGeometry(H*.075,24,18),new T.MeshStandardMaterial({color:'#ff6b4a',roughness:.45}));bolaM.castShadow=true;bolaM.visible=false;scene.add(bolaM);
 for(const rz of [0,PI/2]){const c=new T.Mesh(new T.TorusGeometry(H*.0755,H*.008,8,40),new T.MeshStandardMaterial({color:'#fff'}));c.rotation.y=rz;bolaM.add(c)}
-/* hadiah harian */
-const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function hadiah(){audio();
-  if(S.hadiah===hariIni()){say('Hadiah hari ini sudah diambil. Besok lagi ya!');return}
-  const kemarin=new Date(Date.now()-864e5),runtun=S.hadiah===kemarin.getFullYear()+'-'+(kemarin.getMonth()+1)+'-'+kemarin.getDate()?min(7,(S.runtun||0)+1):1,koin=15+runtun*5;
-  lembar(`<h2>Hadiah hari ini</h2><div style="font-size:96px;line-height:1.1">🎁</div><div>Hari ke-${runtun} berturut-turut</div><button class="besar" data-a>Buka hadiah</button><button data-x style="background:none;min-height:40px">Nanti saja</button>`);
-  $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true};
-  $('isiLembar').querySelector('[data-a]').onclick=()=>{$('lembar').hidden=true;S.hadiah=hariIni();S.runtun=runtun;ubah({koin,senang:10});hambur(['⭐','🎉','⭐'],16,'kepala');mulai('lompat',1.2);say(`Dapat ${koin} bintang!`,3500);[523,659,784,1046].forEach((f,i)=>nada(f,f,.2,i*.12,'triangle',.4))}}
 
 
 /* ---------- ruangan 3D: model hasil Blender dengan cahaya yang sudah dipanggang ke tekstur ---------- */
@@ -889,7 +886,7 @@ warnaSabuk();
 function tangkisBola(){if(!bangun())return;audio();
   const bola_=bolaM.clone();bola_.visible=false;scene.add(bola_);const tanda_=document.createElement('div');tanda_.className='sasaran';tanda_.hidden=true;stage.append(tanda_);
   let ke=0,kena_=0,beruntun=0,b=null,jeda_=1.4;aksi=null;say('Ketuk layar saat bola masuk lingkaran!',3500);
-  const usai=()=>{scene.remove(bola_);tanda_.remove();skor.hidden=true;main=null;isi();const koin=2+kena_*2;ubah({koin,senang:min(25,kena_*3),energi:-8,bersih:-4});tambahXp(10);catatMisi('main');mulai('joget',3);say(`${kena_} dari 6 bola tertangkis. Dapat ${koin} bintang!`,4000)};
+  const usai=()=>{scene.remove(bola_);tanda_.remove();skor.hidden=true;main=null;isi();const koin=2+kena_*2;ubah({koin,senang:min(25,kena_*3),energi:-8,bersih:-4});tambahXp(10);catatMisi('main');mulai('joget',3);say(`${kena_} dari 6 bola tertangkis.`,4000)};
   main={tick(now,dt){
       skor.hidden=false;skor.textContent=`⚽ ${ke}/6  ⭐ ${kena_}${beruntun>2?'  🔥'+beruntun:''}`;
       if(!b){if((jeda_-=dt)>0)return;if(ke>=6){usai();return}ke++;const sisi=random()<.5?-1:1,tinggi=random()<.5?'tendang':'tinju';
@@ -1068,8 +1065,7 @@ tokoh.updateMatrixWorld(true);
 const tapak=['L','R'].map(k=>{const b=bone['kaki_'+k],p=b.getWorldPosition(new T.Vector3());p.y=0;return [b,b.worldToLocal(p)]});let lantaiHalus=0;
 
 /* ---------- gerakan rekaman (Mixamo): rotasi tiap tulang relatif terhadap T-pose ---------- */
-const GERAK=window.GERAK||{tulang:[],klip:{}},KLIP={};
-for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p}}
+let GERAK={tulang:[],klip:{}};const KLIP={};
 const INDUK={perut:'badan',dada:'perut',leher:'dada',kepala:'leher',bahu_L:'dada',bahu_R:'dada',lengan_L:'bahu_L',lengan_R:'bahu_R',siku_L:'lengan_L',siku_R:'lengan_R',tangan_L:'siku_L',tangan_R:'siku_R',lutut_L:'paha_L',lutut_R:'paha_R',kaki_L:'lutut_L',kaki_R:'lutut_R'};
 /* lengan avatar terbuka miring (A), rekaman dibuat dari lengan mendatar (T) */
 const keT={};
@@ -1084,7 +1080,14 @@ const ubun=(()=>{const p=bone.kepala.getWorldPosition(new T.Vector3());p.y=H*1.0
 /* pangkal paha ikut berputar bersama pinggul, supaya celana tidak terlepas dari baju */
 const pahaAsal={L:bone.paha_L.position.clone(),R:bone.paha_R.position.clone()},poros=bone.pinggul.position.clone();
 const pahaKembali=()=>{for(const k of ['L','R'])bone['paha_'+k].position.copy(pahaAsal[k])};
-const SELINGAN=['toleh','geser',...Object.keys((window.GERAK||{klip:{}}).klip).filter(n=>n.startsWith('g_')&&!/angry|dismissing/.test(n))];
+const SELINGAN=['toleh','geser'];
+/* berkas gerakan cukup besar, jadi diunduh setelah game tampil; sementara itu dipakai gerakan bawaan */
+function pasangGerak(){if(!window.GERAK)return;GERAK=window.GERAK;
+  for(const [n,k] of Object.entries(GERAK.klip)){const b=Uint8Array.from(atob(k.q),c=>c.charCodeAt(0));KLIP[n]={fps:k.fps,n:k.n,d:k.n/k.fps,q:new Int16Array(b.buffer),p:k.p};
+    if(n.startsWith('g_')&&!/angry|dismissing/.test(n))SELINGAN.push(n);
+    if(n.startsWith('c_')){const tombol_=/martelo_do_chau|to_au/.test(n)?'salto':/martelo|rasteira|pontera|queshada|meia|chapa_2/.test(n)?'tendang':/ginga|capoeira|troca/.test(n)?null:'putar';
+      if(tombol_)VARIASI[tombol_].push(n);else TARIAN.push([n,'🌴','Goyang capoeira'])}}}
+{const sk_=document.createElement('script');sk_.src='gerak.js';sk_.onload=pasangGerak;document.body.append(sk_)}
 let seling='idle',selingUsai=0,selingNanti=performance.now()/1000+8,giliranSeling=0,giliranNgambek=0;
 const NGAMBEK=['cubit','g_angry_gesture','g_dismissing_gesture'];
 function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=aksi||'';
@@ -1100,6 +1103,18 @@ function klipUntuk(){if(rebah||tidur||main||ruang==='mandi')return null;const a=
 const bangku=new T.Group();bangku.visible=false;scene.add(bangku);
 {const m=(geo,w,y)=>{const o=new T.Mesh(geo,new T.MeshStandardMaterial({color:w,roughness:.85}));o.position.y=y;o.castShadow=o.receiveShadow=true;bangku.add(o)};
   m(new RoundedBoxGeometry(1,.42,1,4,.18),'#ff8fb1',.79);m(new RoundedBoxGeometry(.86,.6,.86,4,.14),'#7b5cd6',.3)}
+/* geser Rayya ke dalam bila kepala, tangan, atau kakinya melewati tepi layar */
+const titikJaga=new T.Vector3();let mundur=1;
+function jagaBingkai(dt){if(rebah||main||!bidik){mundur=1;return}tokoh.updateMatrixWorld(true);
+  let kiri=1e9,kanan=-1e9;const perNdc=cam.position.distanceTo(titikJaga.set(0,cam.position.y,0))*Math.tan(cam.fov*PI/360)*cam.aspect;
+  const cek_=(v,r)=>{v.project(cam);kiri=min(kiri,v.x-r/perNdc);kanan=max(kanan,v.x+r/perNdc)};
+  cek_(bone.kepala.getWorldPosition(titikJaga),H*.15);cek_(titikJaga.copy(ubun).applyMatrix4(bone.kepala.matrixWorld),H*.14);cek_(bone.pinggul.getWorldPosition(titikJaga),H*.09);
+  for(const n of ['tangan_L','tangan_R','kaki_L','kaki_R'])cek_(bone[n].getWorldPosition(titikJaga),H*.05);
+  const tepi=.97,perlu=max(1,min(2,mundur*(kanan-kiri)/(2*tepi)));
+  /* kamera mundur cepat saat pose melebar, lalu maju pelan-pelan lagi */
+  mundur+=(perlu-mundur)*min(1,dt*(perlu>mundur?9:2));
+  const geser=kanan-kiri>2*tepi?-(kiri+kanan)/2:kiri<-tepi?-tepi-kiri:kanan>tepi?tepi-kanan:0;
+  if(geser){tokoh.position.x+=geser*perNdc;bangku.position.x+=geser*perNdc;tokoh.updateMatrixWorld(true)}}
 function terapkanKlip(dt){
   pahaKembali();
   const mau=klipUntuk();
@@ -1150,7 +1165,19 @@ addEventListener('pointermove',e=>lihat(e),true);addEventListener('pointerdown',
 function lihat(e){tatap.x=max(-1,min(1,e.clientX/innerWidth*2-1));tatap.y=max(-1,min(1,e.clientY/innerHeight*2-1));tatap.sampai=performance.now()+1800}
 let lx=0,ly=0;
 const halus=x=>x*x*(3-2*x), lonceng=x=>sin(PI*max(0,min(1,x)));
-R.setAnimationLoop(now=>{
+/* kalau gerakannya tersendat, turunkan ketajaman lalu bayangan, sedikit demi sedikit */
+const MUTU=[[2,1024],[1.5,1024],[1.25,512],[1,512],[1,0]];
+let mutu=0;try{mutu=Math.max(0,Math.min(MUTU.length-1,+localStorage.getItem('rayya-mutu')||0)-1)}catch(e){}
+function pasangMutu(){const [tajam,bayang]=MUTU[mutu];R.setPixelRatio(min(devicePixelRatio,tajam));
+  sun.castShadow=bayang>0;if(bayang&&sun.shadow.mapSize.x!==bayang){sun.shadow.mapSize.set(bayang,bayang);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}ukur()}
+pasangMutu();
+let ukurMulai=performance.now()+6000,ukurJumlah=0,ukurWaktu=0,ukurLalu=0;
+function pantauMutu(now){const jeda=now-ukurLalu;ukurLalu=now;
+  if(now<ukurMulai||jeda>250||document.hidden)return;
+  ukurJumlah++;ukurWaktu+=jeda;if(ukurWaktu<3000)return;
+  if(ukurWaktu/ukurJumlah>36&&mutu<MUTU.length-1){mutu++;pasangMutu();try{localStorage.setItem('rayya-mutu',mutu)}catch(e){}ukurMulai=now+1500}
+  ukurJumlah=ukurWaktu=0}
+R.setAnimationLoop(now=>{pantauMutu(now);
   const dt=min(.05,(now-lalu)/1000);lalu=now;const t=now/1000;
   if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();ubah({bersih:100,senang:4});say('Sudah bersih!');tambahXp(8);catatMisi('mandi');hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
   if(main)main.tick(now,dt);
@@ -1272,13 +1299,14 @@ R.setAnimationLoop(now=>{
   air.visible=aksi==='mandi';if(air.visible)for(const d of air.children){const u=d.userData,k=(u.f+t*1.6)%1;d.position.set(H*(.12+u.x*(.1+k*.28)),H*(1.07-k*.68),H*(-.08+k*(.1+u.z*.2)))}
   for(const o of busa.children){const u=o.userData;o.position.set(u.x+sin(t*3+u.f)*.01,u.y+sin(t*2+u.f)*.02,u.z);o.scale.setScalar(u.r*min(1,tAksi*2)*min(1,(1-p)*4))}
   if(bidik){const mauDekat=rebah||main?0:/^(makan|elus|cubit|geleng)/.test(aksi||'')?1:/^(silat|joget|lompat|tendang|aduh)/.test(aksi||'')?-.34:dengar?.3:0;
-    dekat+=(mauDekat-dekat)*min(1,dt*3.5);const fy=bidik.yc+max(0,dekat)*(H*.82-bidik.yc),fd=bidik.d*(1-.36*dekat);if(main)arahTuju=0;else if(!geserX)arahTuju*=1-min(1,dt*.35);
+    dekat+=(mauDekat-dekat)*min(1,dt*3.5);const fy=bidik.yc+max(0,dekat)*(H*.82-bidik.yc),fd=bidik.d*(1-.36*dekat)*mundur;if(main)arahTuju=0;else if(!geserX)arahTuju*=1-min(1,dt*.35);
     arah+=(arahTuju+(rumahKini&&!main&&!rebah?sin(now/3600)*.022:0)-arah)*min(1,dt*5);
     cam.position.set(sin(arah)*fd,fy,Math.cos(arah)*fd);cam.lookAt(0,fy,0);cam.updateMatrixWorld();
     const lantaiKini=(1-vP.set(0,0,0).project(cam).y)/2*bidik.h;$('ruang').style.transform=rumahKini?'':`translateY(${lantaiKini-bidik.lt}px) scale(${max(1,bidik.d/fd)})`}
   ikatSabuk.visible=!rebah&&(silatBuka||/^silat_/.test(aksi||''))&&!bajuKini().rok;
   {const lepas=rebah||aksi==='mandi';for(const [id] of AKSESORI)pasangan[id].visible=!lepas&&S.pakai.includes(id);for(const c of cepol)c.visible=lepas||!S.pakai.some(x=>TUTUPCEPOL.includes(x))}
   terapkanKlip(dt);
+  jagaBingkai(dt);
   bangku.visible=klip==='duduk'&&bobot>.3&&!rebah;
   kepal(/^silat_(pukul|tendang|putar|beruntun|terbang|blok|bangau|martelo|kompas|bencao|c_)/.test(aksi||''));
   if(!rasa&&!rebah){
@@ -1311,7 +1339,7 @@ say('Halo! Aku Rayya. Sentuh aku, atau ketuk 🎤.',5000);
 aturBenda();
 addEventListener('pointerdown',()=>siapBicara=true,{capture:true,once:true});
 window.__neng={variasi,ingin:k=>{ingin=k;gelembung_.hidden=false},waktu:()=>[aksi,dAksi?tAksi/dAksi:0],klip:()=>[klip,bobot],tangkisBola,tambahLatihan,ketuk:()=>main&&main.ketuk&&main.ketuk(),muka:r=>{lastFace='';wajah(0,false,false,r,0);return cv.toDataURL()},bone,kepal,lajuCewek,silat,pakai,beliAks,pindah,S,reaksi,audio,mulai,cam,T,H,wajah:()=>lastFace};
-window.__siap=true;
+window.__siap=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })().catch(function(e){laporGagal(e&&e.message||String(e));throw e});
 </script>
 </body>
