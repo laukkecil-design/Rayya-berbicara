@@ -183,6 +183,13 @@ header,#kiri #suara,#kata:empty{display:none!important}
 #tab button{height:min(66px,17.5vw)}
 #ingin{width:80px;height:80px;padding:11px}#ingin span{font-size:40px}
 #kata{top:calc(10px + env(safe-area-inset-top))}
+/* kontras tinggi: warna pekat, garis putih lalu garis gelap di sekeliling ikon */
+.bulat img,#pilih img,#tab img{filter:saturate(1.5) contrast(1.18) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1px 1px 0 #3b1454) drop-shadow(-1px -1px 0 #3b1454) drop-shadow(0 5px 4px #2a0a3a99)}
+#ingin img{filter:saturate(1.5) contrast(1.2) drop-shadow(1px 1px 0 #3b1454) drop-shadow(-1px -1px 0 #3b1454)}
+#ingin,#ingin::before,#ingin::after{background:#fff;border-color:#3b1454}
+#tab button[aria-pressed=true]{background:radial-gradient(circle at 50% 45%,#ffd000 0 46%,#ff9f00 58%,#ff9f0000 72%)}
+#pilih button[aria-pressed=true]{background:#ffd000cc;border:3px solid #3b1454}
+#nMisi{background:#e0182d;border-color:#fff;box-shadow:0 0 0 1.5px #3b1454}
 </style>
 </head>
 <body>
