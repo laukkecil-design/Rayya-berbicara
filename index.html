@@ -174,6 +174,15 @@ header{justify-content:center}
 #butuh img{transform:scale(1.14);filter:drop-shadow(0 3px 3px #3a142866)}
 #ingin,#ingin::before,#ingin::after{background:radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f);border-color:#fff}
 @media(max-height:480px){#pilih b{width:44px;height:44px;line-height:44px}#pilih button{width:62px;height:62px}#tab b{width:40px;height:40px}#tab button{width:54px;height:48px}#bMic img{width:42px;height:42px}#bMic{width:62px;height:62px}#kiri #bMisi img{width:40px;height:40px}}
+/* layar tenang: hanya yang dipakai */
+header,#kiri #suara,#kata:empty{display:none!important}
+#pilih button span,#tab button span,#bMic small{display:none}
+.sisi,#pilih{top:calc(18px + env(safe-area-inset-top))}
+#pilih{gap:16px}#pilih button{height:70px;width:74px;min-width:74px}
+#bMic{height:74px;width:74px}#kiri{gap:18px}#kiri #bMisi{width:56px;height:56px}#kiri #bMisi img{width:48px;height:48px}
+#tab button{height:min(66px,17.5vw)}
+#ingin{width:80px;height:80px;padding:11px}#ingin span{font-size:40px}
+#kata{top:calc(10px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -335,7 +344,7 @@ const box=new T.Box3().setFromObject(gltf.scene,true),H=box.max.y-box.min.y;gltf
 let bidik=null,dekat=0;
 function ukur(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   /* sisakan ruang untuk ikon di atas dan tombol di bawah */
-  const miring=h<=480,atas=miring?54:min(100,h*.13),bawah=miring?62:min(104,h*.135),tinggi=h-atas-bawah,t=Math.tan(cam.fov*PI/360);
+  const miring=h<=480,atas=miring?20:min(54,h*.07),bawah=miring?62:min(104,h*.135),tinggi=h-atas-bawah,t=Math.tan(cam.fov*PI/360);
   const yc=rebah?H*.34:H/2;
   const d=max(H*1.09*h/(2*t*tinggi),H*(rebah?1.34:.6)/2/t/cam.aspect),pxm=h/(2*t*d),tengah=(atas+h-bawah)/2;
   bidik={yc,d,w,h,lt:tengah+pxm*yc};
@@ -685,7 +694,7 @@ function pasangRumah(){
   rumahKini=ada&&ada.scene_?ada:null;$('ruang').classList.toggle('tiga',!!rumahKini);gelapkan();
   if(ada)return;const w={};rumah.set(nama,w);
   new GLTFLoader().load('ruang/'+nama+'.glb',g_=>{const sc=g_.scene;w.bahan=[];sc.scale.setScalar(H);
-    sc.traverse(o=>{if(!o.isMesh)return;const lama=o.material,m=new T.MeshBasicMaterial({map:lama.map||lama.emissiveMap,side:T.DoubleSide,toneMapped:false});if(m.map)m.map.anisotropy=4;o.material=m;o.frustumCulled=false;w.bahan.push(m)});
+    sc.traverse(o=>{if(!o.isMesh)return;const lama=o.material,m=new T.MeshBasicMaterial({map:lama.map||lama.emissiveMap,side:T.DoubleSide,toneMapped:false});if(m.map)m.map.anisotropy=4;m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n  float abu=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb=mix(mix(gl_FragColor.rgb,vec3(abu),.18),vec3(1.0,.95,.93),.22);')};o.material=m;o.frustumCulled=false;w.bahan.push(m)});
     w.scene_=sc;scene.add(sc);if(ruang===nama)pasangRumah();else sc.visible=false},undefined,()=>rumah.delete(nama))}
 function gelapkan(){if(rumahKini)for(const m of rumahKini.bahan)m.color.set(tidur?'#565d8f':'#ffffff')}
 lantai.position.y=H*.012;
@@ -716,7 +725,7 @@ function catatMisi(jenis){if(jenis!==ingin)return;ingin=null;gelembung_.hidden=t
 function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){gelembung_.style.visibility='hidden';return}
   if(!ingin){if((tIngin+=dt)>6)inginBaru();return}
   const [x,y]=layar('kepala',.27);gelembung_.style.visibility=aksi?'hidden':'visible';
-  gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-190,x+40))}px,${max(84,y-86)}px)`}
+  gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
   lembar(`<h2>Stikerku</h2><div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
@@ -844,12 +853,12 @@ function isi(){
   if(silatBuka&&(ruang==='main'||ruang==='taman')){const n_=sabuk(),B=SABUK[n_],lanjut=SABUK[n_+1];
     tombol('✖️','Tutup',()=>{silatBuka=false;isi()});
     tombol('⚽','Tangkis',tangkisBola);
-    for(const [ikon,nama,id] of [['👊','Pukul','pukul'],['🦵','Tendang','tendang'],['🤸','Salto','monyet'],['🌀','Putar','putar']])tombol(ikon,nama,()=>silat(id));
+    for(const [ikon,nama,id] of [['👊','Pukul','pukul'],['🦵','Tendang','tendang'],['🤸','Salto','monyet']])tombol(ikon,nama,()=>silat(id));
     p.scrollLeft=geser;return}
   if(ruang==='main'){
     if(lemari){tombol('✖️','Tutup',()=>{lemari=false;isi()});
-      BAJU.forEach(b=>tombol(`<img src="ikon/baju_${b.id}.png" alt="">`,b.n,()=>beliBaju(b.id),S.bajuId===b.id));
-      AKSESORI.forEach(([id,ikon,n,h])=>tombol(ikon,n,()=>beliAks(id),S.pakai.includes(id)))}
+      BAJU.filter(b=>['kaus','kebaya','batik','ojek'].includes(b.id)).forEach(b=>tombol(`<img src="ikon/baju_${b.id}.png" alt="">`,b.n,()=>beliBaju(b.id),S.bajuId===b.id));
+      AKSESORI.filter(a=>['topi','kacamata','mahkota'].includes(a[0])).forEach(([id,ikon,n,h])=>tombol(ikon,n,()=>beliAks(id),S.pakai.includes(id)))}
     else{tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',()=>{jogetBuka=true;isi()});tombol('👕','Baju',()=>{lemari=true;isi()})}}
   if(ruang==='taman'){tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('🤸','Lompat',()=>{if(!bangun())return;audio();mulai('lompat',1.2);nada(300,900,.3);tambahXp(2);ubah({senang:4,energi:-1})})}
   if(ruang==='dapur')for(const m of MAKAN)tombol(m[0],m[1],()=>makan(m));
@@ -867,7 +876,7 @@ for(const [r,i,n] of [['main','🛋️','Ruang'],['dapur','🍽️','Dapur'],['m
 const bangun=()=>{if(tidur){say('Rayya masih tidur.');return false}if(main){say('Selesaikan dulu mainnya.');return false}return true};
 
 /* ---------- makan ---------- */
-const MAKAN=[['🍎','Apel',3,15],['🍌','Pisang',3,14],['🍚','Nasi',6,32],['🥛','Susu',4,18],['🍜','Mie baso',8,40],['🍦','Es krim',7,10]];
+const MAKAN=[['🍎','Apel',3,20],['🍚','Nasi',6,34],['🍦','Es krim',7,14]];
 function terbang(isi,x0,y0,x1,y1,ms){const d=document.createElement('div');d.className='terbang';d.textContent=isi;stage.append(d);d.animate([{transform:`translate(${x0}px,${y0}px) scale(1.2)`},{transform:`translate(${x1}px,${y1}px) scale(.7)`}],{duration:ms,easing:'ease-in',fill:'forwards'}).onfinish=()=>d.remove()}
 function makan([ikon,nama,harga,gizi]){
   if(!bangun()||aksi==='makan')return;audio();
