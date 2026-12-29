@@ -652,7 +652,7 @@ function gerakCiluk(){if(aksi!=='ciluk'||rebah)return;const t=tAksi,sisi=cilukSi
   if(cilukLangkah===1&&t>3.6){cilukLangkah=2;say('Baaa!',2000);ngomong('Baa');suku(520,880,1500,.35,0,.7);tawa(6,620);hambur(['🎉','✨','💛'],14,'kepala',.1)}}
 function reaksi(b,usap){
   if(aksi==='ciluk')return;
-  if(!usap){const kini_=performance.now();ketukBeruntun=kini_-ketukLalu<1800?ketukBeruntun+1:1;ketukLalu=kini_;
+  if(!usap){const kini_=performance.now();ketukBeruntun=kini_-ketukLalu<5000?ketukBeruntun+1:1;ketukLalu=kini_;
     if(ketukBeruntun>5){ketukBeruntun=0;ketukKepala=[];mulaiCiluk();return}}
   const now=performance.now();
   if(b==='kepala'){
@@ -671,7 +671,10 @@ function reaksi(b,usap){
 R.domElement.addEventListener('pointerdown',e=>{
   audio();if(main){if(main.ketuk)main.ketuk();return}
   if(tidur){say('Ssst… tekan ☀️ untuk membangunkan.');return}
-  const b=kena(e);if(b)tekan={x:e.clientX,y:e.clientY,b,jarak:0,usap:false};else geserX={x:e.clientX,dari:arahTuju}});
+  let b=kena(e);
+  /* saat diketuk beruntun, ketukan yang sedikit meleset karena Rayya melompat tetap dihitung */
+  if(!b&&ketukBeruntun>0&&performance.now()-ketukLalu<5000&&abs(e.clientX-innerWidth/2)<min(innerWidth,innerHeight*.6)*.3&&e.clientY>innerHeight*.15&&e.clientY<innerHeight*.86)b='perut';
+  if(b)tekan={x:e.clientX,y:e.clientY,b,jarak:0,usap:false};else geserX={x:e.clientX,dari:arahTuju}});
 R.domElement.addEventListener('pointermove',e=>{if(geserX)arahTuju=max(-.26,min(.26,geserX.dari-(e.clientX-geserX.x)/innerWidth*.8));if(!tekan)return;tekan.jarak+=Math.hypot(e.clientX-tekan.x,e.clientY-tekan.y);tekan.x=e.clientX;tekan.y=e.clientY;
   if(tekan.jarak>70){tekan.jarak=0;tekan.usap=true;const b=kena(e);if(b&&b!=='kaki'&&!b.startsWith('pipi')&&!(aksi==='geli'&&tAksi<.9))reaksi(b,true)}});
 addEventListener('pointerup',()=>{if(tekan&&!tekan.usap)reaksi(tekan.b,false);tekan=null});
