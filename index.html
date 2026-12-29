@@ -996,7 +996,7 @@ const bangun=()=>{if(tidur){say('Rayya masih tidur.');return false}if(main){say(
 const MAKAN=[['🍎','Apel',3,20],['🍚','Nasi',6,34],['🍦','Es krim',7,14]];
 function terbang(isi,x0,y0,x1,y1,ms){const d=document.createElement('div');d.className='terbang';d.textContent=isi;stage.append(d);d.animate([{transform:`translate(${x0}px,${y0}px) scale(1.2)`},{transform:`translate(${x1}px,${y1}px) scale(.7)`}],{duration:ms,easing:'ease-in',fill:'forwards'}).onfinish=()=>d.remove()}
 /* makanan tampil besar, diangkat ke mulut tiga kali, dan berkurang tiap gigitan */
-const SANTAP={'🍎':['apel',.4],'🍚':['nasi',.66],'🍦':['eskrim',.34]},GIGITAN=[.85,1.75,2.65],gambarMakanan={};
+const SANTAP={'🍎':['apel',.56],'🍚':['nasi',.88],'🍦':['eskrim',.48]},GIGITAN=[.85,1.75,2.65],gambarMakanan={};
 for(const [n] of Object.values(SANTAP))gambarMakanan[n]=[0,1,2].map(t=>{const im=new Image();im.src='makanan/'+n+'-'+t+'.webp';return im});
 let santap=null;
 const sendok=()=>{const d=document.createElement('div');d.className='sendok';d.innerHTML='<svg viewBox="0 0 120 120"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c4cd"/><stop offset="1" stop-color="#7f8c97"/></linearGradient></defs><path d="M52 62L104 112" stroke="url(#logam)" stroke-width="11" stroke-linecap="round"/><ellipse cx="38" cy="47" rx="31" ry="23" transform="rotate(42 38 47)" fill="url(#logam)"/><g fill="#fffdf4" stroke="#e8dfc4" stroke-width="1"><ellipse cx="30" cy="34" rx="9" ry="6"/><ellipse cx="44" cy="37" rx="9" ry="6" transform="rotate(30 44 37)"/><ellipse cx="34" cy="45" rx="9" ry="6" transform="rotate(-25 34 45)"/><ellipse cx="47" cy="49" rx="9" ry="6"/><ellipse cx="38" cy="29" rx="7" ry="5"/></g></svg>';return d};
@@ -1041,7 +1041,7 @@ function gerakSantap(){if(!santap)return;if(aksi!=='makan')return akhiriSantap()
 function makan([ikon,nama,harga,gizi]){
   if(!bangun()||aksi==='makan')return;audio();
   if(S.kenyang>96){mulai('geleng',1.2);say('Sudah kenyang.');return}
-  akhiriSantap();const [n,besar]=SANTAP[ikon],el=document.createElement('img');el.className='santapan';el.alt=nama;el.src=gambarMakanan[n][0].src;el.style.width=Math.min(stage.clientWidth*besar,besar*560)+'px';
+  akhiriSantap();const [n,besar]=SANTAP[ikon],el=document.createElement('img');el.className='santapan';el.alt=nama;el.src=gambarMakanan[n][0].src;el.style.width=Math.min(stage.clientWidth,stage.clientHeight*.62)*besar+'px';
   stage.append(el);santap={n,el,sudah:0,sdk:n==='nasi'?sendok():null};if(santap.sdk)stage.append(santap.sdk);
   mulai('makan',3.5);
   setTimeout(()=>{hambur(['💖','✨'],6,'kepala');hmm();tambahXp(5);catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},3000)}
