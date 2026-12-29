@@ -839,7 +839,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 26</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 27</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
