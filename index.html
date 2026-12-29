@@ -248,6 +248,7 @@ header,#kata:empty{display:none!important}
   <button id="tutup">Tutup</button>
 </div></div>
 <script src="avatar-glb.js"></script>
+<script src="musik.js"></script>
 <div id="gagal" hidden></div>
 <script>
 /* kalau ada yang gagal, tulis penyebabnya di layar supaya bisa difoto */
@@ -289,6 +290,8 @@ function audio(){
 /* browser baru mengizinkan bunyi setelah layar disentuh: bangunkan pada sentuhan pertama di mana pun */
 for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,()=>{const a=audio();if(!audio.buka){const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);if(ev!=='pointerdown')audio.buka=true}},true);
 function nada(f0,f1,d=.15,at=0,type='triangle',v=.2){const a=audio(),t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+const efek=(jenis,f,q,lama,v,at=0,serang=.002)=>{const a=audio();if(window.Musik)Musik.derau(a,master,a.currentTime+at,jenis,f,q,lama,v,serang)};
+const bunyiAir=()=>{for(let i=0;i<8;i++)efek('bandpass',1800+i%3*500,.6,.5,.09,i*.45,.2)};
 const cekikik=()=>{for(let i=0;i<5;i++)nada(620+i*40,880+i*40,.09,i*.11)};
 
 /* ---------- panggung 3D ---------- */
@@ -538,7 +541,7 @@ function bukaMic(){
     const M={stream,src,proc,chunks:[],pre:[],bicara:false,hening:0,noise:.01};
     proc.onaudioprocess=ev=>{
       const x=new Float32Array(ev.inputBuffer.getChannelData(0));ev.outputBuffer.getChannelData(0).fill(0);
-      if((sibuk||tidur||main||ngoceh)&&!tahan){M.chunks=[];M.pre=[];M.bicara=false;return}
+      if((sibuk||tidur||main||ngoceh||(iringan&&iringan.nama))&&!tahan){M.chunks=[];M.pre=[];M.bicara=false;return}
       let e=0;for(const v of x)e+=v*v;e=Math.sqrt(e/x.length);
       const keras=e>max(.025,M.noise*3),dt=x.length/a.sampleRate;
       if(tahan){if(!M.bicara){M.bicara=true;M.chunks=M.pre.slice(-2);dengar=true;say('Rayya dengar…',0)}M.chunks.push(x);if(M.chunks.length*dt>12)selesaiBicara();return}
@@ -613,7 +616,7 @@ function suaraCewek(){const v=window.speechSynthesis?speechSynthesis.getVoices()
 function ucapCewek(u,v){u.voice=v;u.lang='id-ID';u.pitch=1.75;u.rate=1.05}
 function ngomong(t){const v=suaraCewek();if(!v||!S.suara||sibuk)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N} ,.!?]/gu,''));ucapCewek(u,v);
   const usai=()=>{clearTimeout(tNgoceh);tNgoceh=setTimeout(()=>ngoceh=false,300)};ngoceh=true;clearTimeout(tNgoceh);tNgoceh=setTimeout(usai,1200+t.length*100);u.onend=u.onerror=usai;speechSynthesis.cancel();speechSynthesis.speak(u)}
-const tawa=(n=7,f=560)=>{for(let i=0;i<n;i++){const k=f+(i%2?-40:40)-i*9+random()*40;suku(k*1.18,k*.85,i%3?1300:1700,.11,i*.14,.7)}};
+const tawa=(n=7,f=560)=>{for(let i=0;i<n;i++){const k=f+(i%2?-40:40)-i*9+random()*40;efek('bandpass',1800,.8,.05,.12,i*.14);suku(k*1.18,k*.85,i%3?1300:1700,.11,i*.14+.025,.7)}};
 const aduh=()=>{suku(620,520,900,.14);suku(520,300,700,.3,.16)};
 const hmm=()=>{suku(330,390,600,.35,0,.35);suku(390,470,700,.45,.36,.35)};
 
@@ -950,13 +953,13 @@ function makan([ikon,nama,harga,gizi]){
   const m=bone.kepala.getWorldPosition(new T.Vector3());m.y+=H*.07;m.project(cam);
   const w=stage.clientWidth,h=stage.clientHeight;terbang(ikon,w/2-22,h-140,(m.x+1)/2*w-22,(1-m.y)/2*h-22,700);
   mulai('makan',2.6);
-  setTimeout(()=>{for(let i=0;i<5;i++)nada(190,90,.1,i*.3,'square',.08);hambur(ikon==='🍦'?['💖','🍦']:['✨',ikon],6,'kepala');hmm();tambahXp(5);catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},700)}
+  setTimeout(()=>{for(let i=0;i<5;i++){efek('bandpass',2400,1.2,.05,.45,i*.3);efek('bandpass',1300,1.5,.09,.35,i*.3+.05)}hambur(ikon==='🍦'?['💖','🍦']:['✨',ikon],6,'kepala');hmm();tambahXp(5);catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},700)}
 
 /* ---------- mandi ---------- */
 const busa=new T.Group();scene.add(busa);const gBusa=new T.SphereGeometry(1,14,10),mBusa=new T.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.85,roughness:.3,emissive:'#bfe6ff',emissiveIntensity:.25});
 function mandi(){if(!bangun()||aksi==='mandi')return;audio();
   for(let i=0;i<90;i++){const s=new T.Mesh(gBusa,mBusa);s.userData={x:(random()-.5)*H*.4,y:H*(.38+random()*.5),z:H*(.1+random()*.08),r:H*(.012+random()*.03),f:random()*6};busa.add(s)}
-  mulai('mandi',4);say('Gosok gosok… wangi!');for(let i=0;i<24;i++)nada(500+random()*700,900+random()*700,.07,i*.16,'sine',.08)}
+  mulai('mandi',4);say('Gosok gosok… wangi!');bunyiAir()}
 
 /* ---------- tidur ---------- */
 /* matikan lampu dulu, sesaat kemudian ranjang muncul dan Rayya berbaring */
@@ -968,7 +971,7 @@ function lampu(){audio();tidur=!tidur;aksi=null;busa.clear();clearTimeout(tRebah
 
 /* ---------- main ---------- */
 const skor=$('skor');
-function joget(){if(!bangun())return;audio();mulai('joget',14);tKlip=0;klip=null;catatMisi('joget');say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');const lagu=[523,659,784,659,880,784,659,587];for(let i=0;i<min(96,Math.floor(dAksi*4));i++){nada(lagu[i%8],lagu[i%8],.2,i*.25);if(i%2===0)nada(130,60,.15,i*.25,'sine',.3)}hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
+function joget(){if(!bangun())return;audio();mulai('joget',14);tKlip=0;klip=null;catatMisi('joget');say('Ayo joget '+TARIAN.find(t=>t[0]===tarian)[2]+'!');hambur(['🎵','🎶'],10,'kepala');tambahXp(8);ubah({senang:14,energi:-6})}
 
 /* ---------- baju: lemari yang sama dengan avatar di Jalan-jalan Bandung ---------- */
 const BAJU=[
@@ -1177,7 +1180,13 @@ function pantauMutu(now){const jeda=now-ukurLalu;ukurLalu=now;
   ukurJumlah++;ukurWaktu+=jeda;if(ukurWaktu<3000)return;
   if(ukurWaktu/ukurJumlah>36&&mutu<MUTU.length-1){mutu++;pasangMutu();try{localStorage.setItem('rayya-mutu',mutu)}catch(e){}ukurMulai=now+1500}
   ukurJumlah=ukurWaktu=0}
-R.setAnimationLoop(now=>{pantauMutu(now);
+/* iringan: berganti menurut kegiatan, mengecil saat Rayya bicara, dan berhenti begitu kegiatannya berhenti */
+let iringan=null;
+const LAGU_TARI={joget:'hiphop',macarena:'latin',maraschino:'ceria',goyang1:'goyang',goyang2:'goyang'};
+const laguKini=()=>!S.suara||document.hidden?null:tidur?'tidur':aksi==='joget'?(LAGU_TARI[tarian]||'capoeira'):aksi==='mandi'?'mandi':/^silat_(?!blok[TK])/.test(aksi||'')&&!main?'silat':null;
+function urusIringan(){if(!AC||AC.state!=='running'||!window.Musik)return;if(!iringan)iringan=Musik.pemain(AC,master);
+  iringan.atur(laguKini());iringan.redam(!!(amp||ngoceh||sibuk));iringan.tik()}
+R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   const dt=min(.05,(now-lalu)/1000);lalu=now;const t=now/1000;
   if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();ubah({bersih:100,senang:4});say('Sudah bersih!');tambahXp(8);catatMisi('mandi');hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
   if(main)main.tick(now,dt);
