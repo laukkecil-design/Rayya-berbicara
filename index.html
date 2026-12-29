@@ -1047,11 +1047,13 @@ const bangun=()=>{if(tidur){say('Rayya masih tidur.');return false}if(main){say(
 const MAKAN=[['🍎','Apel',3,20],['🍚','Nasi',6,34],['🍦','Es krim',7,14]];
 function terbang(isi,x0,y0,x1,y1,ms){const d=document.createElement('div');d.className='terbang';d.textContent=isi;stage.append(d);d.animate([{transform:`translate(${x0}px,${y0}px) scale(1.2)`},{transform:`translate(${x1}px,${y1}px) scale(.7)`}],{duration:ms,easing:'ease-in',fill:'forwards'}).onfinish=()=>d.remove()}
 /* makanan tampil besar, diangkat ke mulut tiga kali, dan berkurang tiap gigitan */
-const SANTAP={'🍎':['apel',.56],'🍚':['nasi',.88],'🍦':['eskrim',.48]},GIGITAN=[.85,1.75,2.65],gambarMakanan={};
-for(const [n] of Object.values(SANTAP))gambarMakanan[n]=[0,1,2].map(t=>{const im=new Image();im.src='makanan/'+n+'-'+t+'.webp';return im});
+const SANTAP={'🍎':['apel',.25],'🍚':['nasi',.32],'🍦':['eskrim',.22]},GIGITAN=[.85,1.75,2.65];
+/* model makanan 3D, tiga tahap gigitan untuk tiap jenis */
+const modelMakanan={};
+new GLTFLoader().load('makanan.glb',g_=>{for(const n of ['apel','nasi','eskrim'])modelMakanan[n]=[0,1,2].map(t=>{const o=g_.scene.getObjectByName(n+t);if(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});o.visible=false;scene.add(o)}return o})},undefined,()=>{});
 let santap=null;
 const sendok=()=>{const d=document.createElement('div');d.className='sendok';d.innerHTML='<svg viewBox="0 0 120 120"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c4cd"/><stop offset="1" stop-color="#7f8c97"/></linearGradient></defs><path d="M52 62L104 112" stroke="url(#logam)" stroke-width="11" stroke-linecap="round"/><ellipse cx="38" cy="47" rx="31" ry="23" transform="rotate(42 38 47)" fill="url(#logam)"/><g fill="#fffdf4" stroke="#e8dfc4" stroke-width="1"><ellipse cx="30" cy="34" rx="9" ry="6"/><ellipse cx="44" cy="37" rx="9" ry="6" transform="rotate(30 44 37)"/><ellipse cx="34" cy="45" rx="9" ry="6" transform="rotate(-25 34 45)"/><ellipse cx="47" cy="49" rx="9" ry="6"/><ellipse cx="38" cy="29" rx="7" ry="5"/></g></svg>';return d};
-function akhiriSantap(){if(!santap)return;if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=0;santap.el.remove();if(santap.sdk)santap.sdk.remove();santap=null}
+function akhiriSantap(){if(!santap)return;for(const o of santap.model)o.visible=false;if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=0;if(santap.sdk)santap.sdk.remove();santap=null}
 /* tangan memegang makanan: lengan diarahkan supaya telapak sampai di titik yang dituju */
 const arahJari={};
 for(const k of ['L','R']){const sk=meshes.find(o=>o.material.name==='Kulit').skeleton,tg=bone['tangan_'+k];
@@ -1070,31 +1072,30 @@ function raih(k,tuju,w){const sisi=k==='L'?-1:1,atas=bone['lengan_'+k],siku=bone
   const tujuTangan=S_.clone().addScaledVector(ke,d);putarKe(siku,V(tg).sub(V(siku)),tujuTangan.sub(V(siku)),w);
   putarKe(tg,arahJari[k].clone().applyQuaternion(tg.getWorldQuaternion(new T.Quaternion())),arahTangan.clone(),w)}
 function gerakSantap(){if(!santap)return;if(aksi!=='makan')return akhiriSantap();
-  const w=stage.clientWidth,ht=stage.clientHeight,el=santap.el,lebar=el.offsetWidth,tinggi=el.offsetHeight||lebar;
+  const w=stage.clientWidth,ht=stage.clientHeight;
   const layar_=v=>{const p_=v.clone().project(cam);return [(p_.x+1)/2*w,(1-p_.y)/2*ht]};
   const t=tAksi,sudah=GIGITAN.filter(g_=>t>=g_).length;
-  if(sudah!==santap.sudah){santap.sudah=sudah;if(sudah){efek('bandpass',2400,1.2,.05,.45);efek('bandpass',1300,1.5,.1,.35,.05);efek('bandpass',2000,1.4,.06,.3,.16);hambur(['✨'],3,'kepala',.02);
-    el.src=gambarMakanan[santap.n][min(2,sudah)].src}}
+  if(sudah!==santap.sudah){santap.sudah=sudah;if(sudah){efek('bandpass',2400,1.2,.05,.45);efek('bandpass',1300,1.5,.1,.35,.05);efek('bandpass',2000,1.4,.06,.3,.16);hambur(['✨'],3,'kepala',.02)}}
   /* seberapa dekat ke mulut: 1 tepat saat digigit */
   let dekat_=0;for(const g_ of GIGITAN){const u=(t-g_)/.4;if(abs(u)<1)dekat_=max(dekat_,(1+Math.cos(u*PI))/2)}
   const muncul=min(1,t/.35),hilang=max(0,min(1,(dAksi-t)/.3)),skala=(.3+.7*muncul)*hilang;
-  /* ukuran gambar dalam satuan dunia, pada jarak sejauh makanan */
+  const n=santap.n,lw=H*santap.besar;
   const mulutW=bone.kepala.getWorldPosition(new T.Vector3());mulutW.y+=H*.085;mulutW.z+=H*.2;
-  const pxm=abs(layar_(mulutW.clone().add(new T.Vector3(H*.1,0,0)))[0]-layar_(mulutW)[0])/(H*.1),lw=lebar/pxm,th=tinggi/pxm;
-  const n=santap.n,dekatMulut=n==='nasi'?lw*.36:th*(n==='eskrim'?.43:.45);
-  const pusat=mulutW.clone();pusat.y-=dekatMulut+(1-dekat_)*H*(n==='nasi'?.07:.11);
+  /* jarak pusat makanan di bawah mulut saat digigit */
+  const turun=n==='apel'?lw*.55:n==='nasi'?lw*.42:lw*.68;
+  const pusat=mulutW.clone();pusat.y-=turun+(1-dekat_)*H*(n==='nasi'?.06:.09);pusat.z+=lw*(n==='nasi'?.3:.18);
+  santap.model.forEach((o,k)=>{o.visible=k===min(2,sudah);o.position.copy(pusat);o.scale.setScalar(lw*skala);
+    o.rotation.set(n==='nasi'?.42+dekat_*.2:.06,n==='apel'?sin(t*3)*.12:sin(t*2)*.2,n==='apel'?dekat_*.2:n==='eskrim'?dekat_*.18:0)});
   const pegang=muncul*muncul*(3-2*muncul)*min(1,hilang*1.5);
   if(kulitTangan.morphTargetInfluences)kulitTangan.morphTargetInfluences[0]=pegang;
-  if(n==='eskrim')raih('R',pusat.clone().add(new T.Vector3(0,-th*.34,-H*.03)),pegang);
-  else for(const k of ['L','R']){const sisi=k==='L'?-1:1;raih(k,pusat.clone().add(new T.Vector3(sisi*lw*(n==='nasi'?.47:.43),n==='nasi'?-lw*.04:-th*.22,-H*.04)),pegang)}
-  const [x,y]=layar_(pusat),miring=n==='apel'?dekat_*-12:n==='eskrim'?dekat_*-10:0;
-  el.style.transform=`translate(${x-lebar/2}px,${y-tinggi/2}px) rotate(${miring}deg) scale(${skala})`;
-  if(santap.sdk){const [mx,my]=layar_(mulutW),sx=mx-22+(1-dekat_)*lebar*.18,sy=my-14+(1-dekat_)*(y-my);santap.sdk.style.transform=`translate(${sx}px,${sy}px) scale(${skala})`}}
+  if(n==='eskrim')raih('R',pusat.clone().add(new T.Vector3(.04*lw,-lw*.42,0)),pegang);
+  else for(const k of ['L','R']){const sisi=k==='L'?-1:1;raih(k,pusat.clone().add(new T.Vector3(sisi*lw*(n==='nasi'?.52:.55),n==='nasi'?-lw*.08:-lw*.14,-H*.02)),pegang)}
+  if(santap.sdk){const [mx,my]=layar_(mulutW),[,y]=layar_(pusat),sx=mx-22+(1-dekat_)*w*.08,sy=my-14+(1-dekat_)*(y-my);santap.sdk.style.transform=`translate(${sx}px,${sy}px) scale(${skala})`}}
 function makan([ikon,nama,harga,gizi]){
   if(!bangun()||aksi==='makan')return;audio();
   if(S.kenyang>96){mulai('geleng',1.2);say('Sudah kenyang.');return}
-  akhiriSantap();const [n,besar]=SANTAP[ikon],el=document.createElement('img');el.className='santapan';el.alt=nama;el.src=gambarMakanan[n][0].src;el.style.width=Math.min(stage.clientWidth,stage.clientHeight*.62)*besar+'px';
-  stage.append(el);santap={n,el,sudah:0,sdk:n==='nasi'?sendok():null};if(santap.sdk)stage.append(santap.sdk);
+  akhiriSantap();const [n,besar]=SANTAP[ikon],model=(modelMakanan[n]||[]).filter(Boolean);
+  santap={n,besar,model,sudah:0,sdk:n==='nasi'?sendok():null};if(santap.sdk)stage.append(santap.sdk);
   mulai('makan',3.5);
   setTimeout(()=>{hambur(['💖','✨'],6,'kepala');hmm();tambahXp(5);catatMisi('makan');ubah({kenyang:gizi,senang:ikon==='🍦'?14:3,bersih:-3});say('Nyam! '+nama+'nya enak.')},3000)}
 
