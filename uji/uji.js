@@ -26,6 +26,7 @@ for(const [w,h] of [[320,480],[360,560],[390,664],[430,900],[800,1280]]){
   await p.setViewportSize({width:w,height:h});await p.waitForTimeout(800);const buruk=[];
   for(const [ruang,menu] of [['main',null],['main','Baju'],['main','Silat'],['dapur',null],['taman',null]]){
     await klik(ruang==='main'?'dapur':'main');await klik(ruang);if(menu)await klik(menu);await p.waitForTimeout(350);
+    if(menu==='Baju'){const n_=await p.evaluate(()=>{const l=document.getElementById('lembar'),b=l.querySelectorAll('[data-baju]').length;l.querySelector('[data-x]').click();return b});if(n_<17)buruk.push('lemari hanya '+n_)}
     buruk.push(...await p.evaluate(()=>[...document.querySelectorAll('#kiri button,#pilih button,#tab button')].filter(x=>getComputedStyle(x).display!=='none'&&!x.hidden).filter(x=>{const r=x.getBoundingClientRect(),atas=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
       return !r.width||r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2||!x.contains(atas)}).map(x=>x.textContent.trim()||x.id||x.dataset.r)))}
   cek(`tombol ${w}x${h}`,!buruk.length,buruk.join(', '))}

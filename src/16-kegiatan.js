@@ -24,7 +24,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 33</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 34</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -152,10 +152,7 @@ function isi(){
     for(const [ikon,nama,id] of [['👊','Pukul','pukul'],['🦵','Tendang','tendang'],['🤸','Salto','salto'],['🌀','Putar','putar']])tombol(ikon,nama,()=>variasi(id));
     p.scrollLeft=geser;return}
   if(ruang==='main'){
-    if(lemari){tombol('✖️','Tutup',()=>{lemari=false;isi()});
-      BAJU.filter(b=>['kaus','kebaya','batik','piyama','hujan','dokter','astronot'].includes(b.id)).forEach(b=>tombol(`<img src="ikon/baju_${b.id}.png" alt="">`,b.n,()=>beliBaju(b.id),S.bajuId===b.id));
-      AKSESORI.filter(a=>['topi','kacamata','mahkota'].includes(a[0])).forEach(([id,ikon,n,h])=>tombol(ikon,n,()=>beliAks(id),S.pakai.includes(id)))}
-    else{tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',()=>{if(!bangun())return;tarian=TARIAN[giliranJoget++%TARIAN.length][0];joget()});tombol('👕','Baju',()=>{lemari=true;isi()})}}
+    tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('💃','Joget',()=>{if(!bangun())return;tarian=TARIAN[giliranJoget++%TARIAN.length][0];joget()});tombol('👕','Baju',bukaLemari)}
   if(ruang==='taman'){tombol('🥋','Silat',()=>{silatBuka=true;isi()});tombol('🛝','Ayunan',naikAyunan);tombol('🤸','Lompat',()=>{if(!bangun())return;audio();mulai('lompat',1.2);nada(300,900,.3);anime('kaget');ubah({senang:4,energi:-1})})}
   if(ruang==='dapur')for(const m of MAKAN)tombol(m[0],m[1],()=>makan(m));
   if(ruang==='mandi')tombol('🧼','Gosok',mandi);

@@ -193,3 +193,5 @@ header,#kata:empty{display:none!important}
 #pilih{pointer-events:none}#pilih button{pointer-events:auto}
 /* selama disiapkan: tombol sudah tampak tetapi samar */
 body:not(.siap) #tab,body:not(.siap) #pilih,body:not(.siap) #kiri{opacity:.55;pointer-events:none}
+.lemari{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lemari button{background:#fff;border:3px solid #fff;border-radius:18px;padding:4px 2px;box-shadow:0 3px 8px #0002;display:grid;justify-items:center;align-content:center;gap:2px;font-family:inherit;font-weight:700;font-size:11px;line-height:1.15;color:#3b1454;min-width:0}
+.lemari img{width:100%;max-width:74px;aspect-ratio:1;object-fit:contain;display:block}.lemari b{font-size:38px;line-height:1.5}.lemari button[aria-pressed=true]{background:#ffe066;border-color:#7b3fe4}

@@ -95,6 +95,14 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   if(amp){mulut+=(amp()-mulut)*min(1,dt*22);m=mulut;q.kx+=sin(t*7)*.035-m*.05;q.kz+=sin(t*3.1)*.05;q.aLx+=sin(t*5)*.14;q.aRx+=sin(t*5+2)*.14;q.sLx-=.25+sin(t*5-.7)*.2;q.sRx-=.25+sin(t*5+1.3)*.2;q.y+=m*.006*H}else mulut=0;
   if(aksi==='elus'){rasa=tAksi>.5?'cinta':'';pejam=ceria=true;q.kz=sin(t*3.2)*.2*e;q.kx=(.1+sin(t*6.4)*.03)*e;q.bz=sin(t*3.2-.7)*.07*e;q.x=sin(t*3.2)*.012*H*e;
     q.aLx=q.aRx=.35*e;q.aLz=.12*e;q.aRz=-.12*e;q.y+=.008*H*e}
+  if(aksi==='gaya'){ceria=true;const u=tAksi,k=halus(max(0,min(1,(u-1.35)/.45,(dAksi-u)*3)));
+    q.ry=halus(min(1,u/1.4))*PI*2;const buka_=lonceng(u/1.5);q.aRz=.9*buka_;q.aLz=-.9*buka_;
+    if(gayaKe===0){ /* memberi hormat seperti putri */
+      q.aRz+=.75*k;q.aLz-=.75*k;q.lL=.3*k;q.pLx=-.14*k;q.kz=.2*k;q.kx=.08*k;q.bz=-.07*k;rasa=k>.3?'senang':''}
+    else if(gayaKe===1){ /* tangan di pipi */
+      q.aLx=q.aRx=-.85*k;q.aLz+=.16*k;q.aRz-=.16*k;q.sLx=-2.1*k;q.sRx=-2.1*k;q.sLz=.45*k;q.sRz=-.45*k;q.kz=-.22*k;q.bz=.08*k;q.x=sin(u*4)*.012*H*k;rasa=k>.3?'gemas':''}
+    else{ /* melambai tinggi sambil miring */
+      q.aRz+=2.3*k;q.sRz=(.4+sin(u*11)*.4)*k;q.aLz-=.35*k;q.bz=.1*k;q.kz=-.14*k;q.y+=abs(sin(u*6))*.01*H*k;rasa=k>.3?'girang':''}}
   if(aksi==='lambai'){ceria=true;q.aRz=2.45*e;q.sRx=0;q.sRz=(.45+sin(t*10)*.45)*e;q.kz=-.1*e;q.bz=.06*e;q.aLz=-.12*e;q.y+=abs(sin(t*5))*.008*H*e}
   if(aksi==='geli'){rasa='tawa';ceria=true;
     /* denyut tawa membulat dan goyangan bergelombang: pinggul, lalu dada, kepala, lengan */
@@ -193,18 +201,18 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   jambul.visible=aksi==='mandi'&&tAksi>.4;
   if(bak.visible){bebek.position.y=H*(.435+sin(t*2.2)*.008);bebek.rotation.z=sin(t*1.7)*.07}
   if(ranjang.visible){lipatan.scale.z=selimut.scale.z;kerlip.forEach((k_,i)=>k_.material.opacity=.55+.45*sin(t*1.6+i*1.9))}
-  if(bidik){const mauDekat=rebah||main?0:/^(makan|elus|cubit|geleng)/.test(aksi||'')?1:/^(silat|joget|lompat|tendang|aduh|ayunan)/.test(aksi||'')?-.34:dengar?.3:0;
+  if(bidik){const mauDekat=rebah||main?0:/^(makan|elus|cubit|geleng)/.test(aksi||'')?1:/^(silat|joget|lompat|tendang|aduh|ayunan|gaya)/.test(aksi||'')?-.34:dengar?.3:0;
     dekat+=(mauDekat-dekat)*min(1,dt*3.5);const fy=bidik.yc+max(0,dekat)*(H*.82-bidik.yc),fd=bidik.d*(1-.36*dekat)*mundur;if(main)arahTuju=0;else if(!geserX)arahTuju*=1-min(1,dt*.35);
     arah+=(arahTuju+(rumahKini&&!main&&!rebah?sin(now/3600)*.022:0)-arah)*min(1,dt*5);
     cam.position.set(sin(arah)*fd,fy,Math.cos(arah)*fd);cam.lookAt(0,fy,0);cam.updateMatrixWorld();
     const lantaiKini=(1-vP.set(0,0,0).project(cam).y)/2*bidik.h;$('ruang').style.transform=rumahKini?'':`translateY(${lantaiKini-bidik.lt}px) scale(${max(1,bidik.d/fd)})`}
-  ikatSabuk.visible=!rebah&&(silatBuka||/^silat_/.test(aksi||''))&&!bajuKini().rok;
+  ikatSabuk.visible=!rebah&&(silatBuka||/^silat_/.test(aksi||''))&&!bajuKini().rok&&!bajuKini().gaun;
   {const lepas=rebah||aksi==='mandi';for(const [id] of AKSESORI)pasangan[id].visible=!lepas&&S.pakai.includes(id);const tutupi=hiasKepala();for(const c of cepol)c.visible=lepas||!(tutupi||S.pakai.some(x=>TUTUPCEPOL.includes(x)))}
   terapkanKlip(dt);
   jagaBingkai(dt);
   gerakMainan(t,dt);
   haluskan(dt);
-  gerakOyen(t,dt);
+  gerakOyen(t,dt);gerakGaun(t);
   gerakSantap();
   gerakCiluk();
   bangku.visible=klip==='duduk'&&bobot>.3&&!rebah;
