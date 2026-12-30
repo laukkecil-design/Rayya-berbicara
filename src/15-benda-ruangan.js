@@ -91,7 +91,7 @@ function buatTopi(id) { // satuan kepala: jari-jari .335, titik nol di tengah ke
   return g;
 }
 
-const pasangan={};let putarTopi=null;
+const pasangan={},ukKepala={};let putarTopi=null;
 { /* ukur kepala pada pose diam */
   const kotakW=new T.Box3().setFromObject(meshes.find(o=>o.material.name==='Wajah'),true);
   const cx=(kotakW.min.x+kotakW.max.x)/2,lebar=kotakW.max.x-kotakW.min.x,depan=kotakW.max.z,tinggi=kotakW.max.y-kotakW.min.y;
@@ -107,6 +107,7 @@ const pasangan={};let putarTopi=null;
     const n=o.geometry.attributes.position.count;for(let i=0;i<n;i++){o.getVertexPosition(i,vr).applyMatrix4(o.matrixWorld);if(vr.y>garisDahi){xs.push(vr.x);ys.push(vr.y);zs.push(vr.z)}}}
   const persen=(a,k)=>[...a].sort((p,q)=>p-q)[Math.floor((a.length-1)*k)];
   const RX=(persen(xs,.985)-persen(xs,.015))/2,RZ=(persen(zs,.985)-persen(zs,.015))/2,TX=(persen(xs,.985)+persen(xs,.015))/2,TZ=(persen(zs,.985)+persen(zs,.015))/2,PUNCAK=persen(ys,.99);
+  Object.assign(ukKepala,{TX,TZ,RX,RZ,PUNCAK,garisDahi});
   /* satuan asli tiap topi: [jari-jari, tinggi tepi bawah, tinggi puncak], lalu tinggi tepi dan puncak yang dituju */
   const UKURAN={topi:[.365,.03,.395],iket:[.355,.08,.4],baret:[.4,.14,.36],baling:[.365,.04,.405],sate:[.36,.05,.38],kucing:[.35,0,.35],
     caping:[.42,.17,.52],penyihir:[.36,.17,.89],juara:[.352,.08,.16],mahkota:[.262,.275,.52],awan:[.33,.55,.89]};

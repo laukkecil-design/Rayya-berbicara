@@ -216,7 +216,7 @@ header,#kata:empty{display:none!important}
 #pilih{pointer-events:none}#pilih button{pointer-events:auto}
 /* selama disiapkan: tombol sudah tampak tetapi samar */
 body:not(.siap) #tab,body:not(.siap) #pilih,body:not(.siap) #kiri{opacity:.55;pointer-events:none}
-.lemari{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lemari button{background:#fff;border:3px solid #fff;border-radius:18px;padding:4px 2px;box-shadow:0 3px 8px #0002;display:grid;justify-items:center;align-content:center;gap:2px;font-family:inherit;font-weight:700;font-size:11px;line-height:1.15;color:#3b1454;min-width:0}
+#isiLembar h3{margin:0;font-size:15px;text-align:left;color:#7b3fe4}.lemari{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lemari button{background:#fff;border:3px solid #fff;border-radius:18px;padding:4px 2px;box-shadow:0 3px 8px #0002;display:grid;justify-items:center;align-content:center;gap:2px;font-family:inherit;font-weight:700;font-size:11px;line-height:1.15;color:#3b1454;min-width:0}
 .lemari img{width:100%;max-width:74px;aspect-ratio:1;object-fit:contain;display:block}.lemari b{font-size:38px;line-height:1.5}.lemari button[aria-pressed=true]{background:#ffe066;border-color:#7b3fe4}
 </style>
 </head>
@@ -791,7 +791,7 @@ function buatTopi(id) { // satuan kepala: jari-jari .335, titik nol di tengah ke
   return g;
 }
 
-const pasangan={};let putarTopi=null;
+const pasangan={},ukKepala={};let putarTopi=null;
 { /* ukur kepala pada pose diam */
   const kotakW=new T.Box3().setFromObject(meshes.find(o=>o.material.name==='Wajah'),true);
   const cx=(kotakW.min.x+kotakW.max.x)/2,lebar=kotakW.max.x-kotakW.min.x,depan=kotakW.max.z,tinggi=kotakW.max.y-kotakW.min.y;
@@ -807,6 +807,7 @@ const pasangan={};let putarTopi=null;
     const n=o.geometry.attributes.position.count;for(let i=0;i<n;i++){o.getVertexPosition(i,vr).applyMatrix4(o.matrixWorld);if(vr.y>garisDahi){xs.push(vr.x);ys.push(vr.y);zs.push(vr.z)}}}
   const persen=(a,k)=>[...a].sort((p,q)=>p-q)[Math.floor((a.length-1)*k)];
   const RX=(persen(xs,.985)-persen(xs,.015))/2,RZ=(persen(zs,.985)-persen(zs,.015))/2,TX=(persen(xs,.985)+persen(xs,.015))/2,TZ=(persen(zs,.985)+persen(zs,.015))/2,PUNCAK=persen(ys,.99);
+  Object.assign(ukKepala,{TX,TZ,RX,RZ,PUNCAK,garisDahi});
   /* satuan asli tiap topi: [jari-jari, tinggi tepi bawah, tinggi puncak], lalu tinggi tepi dan puncak yang dituju */
   const UKURAN={topi:[.365,.03,.395],iket:[.355,.08,.4],baret:[.4,.14,.36],baling:[.365,.04,.405],sate:[.36,.05,.38],kucing:[.35,0,.35],
     caping:[.42,.17,.52],penyihir:[.36,.17,.89],juara:[.352,.08,.16],mahkota:[.262,.275,.52],awan:[.33,.55,.89]};
@@ -878,7 +879,7 @@ function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){ge
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 34</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 35</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -1129,7 +1130,14 @@ const BAJU=[
   {id:'peri',n:'Peri',h:0,lg:'#6fd08c',cl:'#fff1e6',sp:'#3f9f63',gaun:{rok:'pendek',lapis:'#d6f7a8',pita:'#ff9ec4',kepala:'bunga',motif:'daun',sayap:'#bff4ff',balon:1}},
   {id:'balet',n:'Balerina',h:0,lg:'#ffb3cf',cl:'#ffeef4',sp:'#ff86ae',gaun:{rok:'tutu',lapis:'#ffd9e8',pita:'#ff5f96',kepala:'pita',motif:'titik'}},
   {id:'pelangi',n:'Pelangi',h:0,lg:'#ffffff',cl:'#cfe9ff',sp:'#ff7a7a',gaun:{rok:'panjang',lapis:'#ffffff',pita:'#8a63e8',kepala:'pelangi',motif:'pelangi',balon:1}},
-  {id:'kebun',n:'Kebun Bunga',h:0,lg:'#ffd95a',cl:'#fff3d6',sp:'#f08c2e',gaun:{rok:'pendek',lapis:'#fff0a8',pita:'#4fae6a',kepala:'bunga',motif:'bunga',balon:1}}];
+  {id:'kebun',n:'Kebun Bunga',h:0,lg:'#ffd95a',cl:'#fff3d6',sp:'#f08c2e',gaun:{rok:'pendek',lapis:'#fff0a8',pita:'#4fae6a',kepala:'bunga',motif:'bunga',balon:1}},
+  {id:'kelinci',n:'Kelinci',h:0,lg:'#fbf4f6',cl:'#fbf4f6',sp:'#ff9ec4',panjang:1,gaya:'lompat',kata:'Aku kelinci! Hop hop hop!'},
+  {id:'panda',n:'Panda',h:0,lg:'#fbfbf8',cl:'#2a2a30',sp:'#2a2a30',panjang:1,lengan:'#2a2a30',gaya:'cakar',kata:'Aku panda yang lucu!'},
+  {id:'dino',n:'Dino',h:0,lg:'#62c46b',cl:'#62c46b',sp:'#3f9a4b',panjang:1,gaya:'aum',kata:'Rawr! Aku dino kecil!'},
+  {id:'lebah',n:'Lebah',h:0,lg:'#ffd21f',cl:'#2a2a30',sp:'#2a2a30',panjang:1,gaya:'terbang',kata:'Bzzz! Aku lebah madu!'},
+  {id:'polisi',n:'Polisi',h:0,lg:'#2f4f8f',cl:'#1f2f55',sp:'#22262b',panjang:1,topi:1,gaya:'hormat',kata:'Priiit! Siap, polisi cilik!'},
+  {id:'pemadam',n:'Pemadam',h:0,lg:'#e23b32',cl:'#c92f28',sp:'#2a2a30',panjang:1,topi:1,gaya:'hormat',kata:'Niu niu niu! Pemadam datang!'},
+  {id:'koki',n:'Koki',h:0,lg:'#fbfbfb',cl:'#4a5568',sp:'#2b2d31',panjang:1,topi:1,gaya:'pipi',kata:'Masakan Rayya enak sekali!'}];
 S.lemari=S.lemari||['kaus'];S.bajuId=S.bajuId||'kaus';
 function bajuKini(){return BAJU.find(b=>b.id===S.bajuId)||BAJU[0]}
 /* motif gaun */
@@ -1161,6 +1169,11 @@ function kain(b){const c=document.createElement('canvas');c.width=c.height=256;c
   else if(b.id==='dokter'){K(126,0,4,256,'#cfd6d4');for(let y=30;y<256;y+=64)O(140,y,7,'#8a9aa6')}
   else if(b.id==='astronot'){K(0,150,256,14,'#ff8a2a');K(0,170,256,6,'#2f6fd0');for(let y=20;y<130;y+=36)K(0,y,256,2,'#cfd5df')}
   else if(b.gaun)motifGaun(g,b);
+  else if(b.id==='lebah'){for(let y=24;y<256;y+=64)K(0,y,256,30,'#2a2a30')}
+  else if(b.id==='dino'){for(let y=0;y<4;y++)for(let x=0;x<4;x++)O(x*64+(y%2)*32+14,y*64+26,8,'#4aa957')}
+  else if(b.id==='pemadam'){for(const y of [96,224]){K(0,y-7,256,24,'#ffd21f');K(0,y,256,9,'#e9eef2')}}
+  else if(b.id==='polisi'){for(let y=40;y<256;y+=80)O(128,y,7,'#f6c445');K(126,0,3,256,'#24406f')}
+  else if(b.id==='koki'){for(let y=30;y<256;y+=64){O(96,y,7,'#4a5568');O(160,y,7,'#4a5568')}}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);t.flipY=false;return t}
 const asal={};for(const n of ['Kaus','Celana','Sepatu'])if(mats[n])asal[n]={map:mats[n].map,c:mats[n].color.clone()};
 /* bagian tambahan: lengan panjang, kain panjang, selempang, bunga cepol */
@@ -1270,29 +1283,97 @@ function pasangGaun(b){const g=b.gaun;
   bahanRokGaun.map=mats.Kaus.map;bahanRokGaun.needsUpdate=true;bahanLapis.color.set(g.lapis);bahanLapis.map=g.motif==='pelangi'?mats.Kaus.map:null;bahanLapis.needsUpdate=true;bahanPita.color.set(g.pita);
   bahanEmas.color.set(g.tiara||'#f6c445');bahanPermata.color.set(g.permata||'#ffffff');bahanPermata.emissive.copy(bahanPermata.color).multiplyScalar(.2);if(g.sayap)bahanSayap.color.set(g.sayap)}
 /* sayap mengepak pelan */
-function gerakGaun(t){if(sayap.visible)for(const s_ of sayap.children)s_.rotation.y=s_.userData.q*(.35+sin(t*5)*.22)}
-/* setiap ganti baju Rayya berputar lalu berpose; posenya bergantian */
-function bergaya(){gayaKe=(gayaKe+1)%3;mulai('gaya',3.6);anime('terima')}
+function gerakGaun(t){const g_=ekorGoyang;for(const e_ of g_)if(e_.visible){e_.userData.q=e_.userData.q||e_.quaternion.clone();e_.quaternion.copy(e_.userData.q).premultiply(Q.setFromEuler(E.set(0,sin(t*3)*.16,0)))}if(sayap.visible)for(const s_ of sayap.children)s_.rotation.y=s_.userData.q*(.35+sin(t*5)*.22)}
+/* setiap ganti baju Rayya berputar lalu berpose: kostum punya gaya dan suara sendiri, baju lain bergantian */
+let gayaKhas=null;
+function bergaya(b){gayaKe=(gayaKe+1)%3;gayaKhas=b.gaya||['hormat_putri','pipi','lambai'][gayaKe];mulai('gaya',b.gaya?4.2:3.6);const d=1.2;
+  if(b.gaya==='lompat'){for(let i=0;i<4;i++)nada(300,760,.16,d+i*.42,'sine',.22)}
+  else if(b.gaya==='aum'){getar_(150,90,420,.7,d,.55);getar_(190,110,520,.5,d+.8,.5)}
+  else if(b.gaya==='terbang'){for(let i=0;i<22;i++)nada(190,240,.07,d+i*.09,'sawtooth',.07)}
+  else if(b.id==='polisi'){for(const [a,p_] of [[0,.22],[.3,.55]])nada(2100,2300,p_,d+a,'square',.09)}
+  else if(b.id==='pemadam'){for(let i=0;i<4;i++)nada(i%2?620:900,i%2?900:620,.42,d+i*.42,'triangle',.2)}
+  else if(b.gaya==='cakar'){getar_(420,620,900,.25,d,.4);getar_(520,380,900,.3,d+.35,.4)}
+  else anime('terima')}
+/* kostum binatang dan profesi: bagian 3D yang menempel di badan (kostumBadan) dan di kepala (kostumKepala) */
+const kostumBadan={},kostumKepala={},ekorGoyang=[];
+{const {TX,TZ,RX,RZ,PUNCAK,garisDahi}=ukKepala,bhn=(w,o={})=>new T.MeshStandardMaterial({color:w,roughness:.6,...o});
+  const M=(geo,w,x=0,y=0,z=0,o)=>{const m=new T.Mesh(geo,typeof w==='string'?bhn(w,o):w);m.position.set(x,y,z);m.castShadow=true;return m};
+  const bola=(r,w,x,y,z,sx=1,sy=1,sz=1)=>{const m=M(new T.SphereGeometry(r,20,14),w,x,y,z);m.scale.set(sx,sy,sz);return m};
+  const pasang_=(wadah,id,tulang,...isi)=>{const g=new T.Group();g.add(...isi);scene.add(g);g.updateMatrixWorld(true);bone[tulang].attach(g);g.visible=false;(wadah[id]||(wadah[id]=new T.Group()));return g};
+  /* kedalaman dada dan punggung diukur dari bajunya */
+  let depan=H*.09,belakang=-H*.08;{const v=V3();let a_=-1e9,b_=1e9;for(const o of meshes){if(o.material.name!=='Kaus')continue;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld);if(abs(v.y-H*.49)<H*.04&&abs(v.x)<H*.05){a_=max(a_,v.z);b_=min(b_,v.z)}}}if(a_>-1e8){depan=a_;belakang=b_}}
+  const rambut_=meshes.filter(o=>o.material.name==='Rambut'),sinar=new T.Raycaster();
+  const atas_=(x,z)=>{sinar.set(new T.Vector3(x,H*2,z),new T.Vector3(0,-1,0));const h_=sinar.intersectObjects(rambut_,false)[0];return h_?h_.point.y:PUNCAK-H*.04};
+  const badan=(id,tulang,...isi)=>{(kostumBadan[id]||(kostumBadan[id]=[])).push(pasang_({},id,tulang,...isi))};
+  const kepala_=(id,...isi)=>{const g=new T.Group();g.add(...isi);scene.add(g);g.updateMatrixWorld(true);bone.kepala.attach(g);g.visible=false;kostumKepala[id]=g};
+  const perut=(id,w)=>badan(id,'perut',bola(H*.075,w,0,H*.475,depan-H*.004,1,1.3,.2));
+  const sarung=(id,w)=>{for(const k of ['L','R']){const tg=bone['tangan_'+k],p_=tg.getWorldPosition(V3()),a=(tg.userData.arah||new T.Vector3(0,-1,0)).clone();const q_=tg.getWorldQuaternion(new T.Quaternion()),arah=p_.clone().sub(bone['siku_'+k].getWorldPosition(V3())).normalize();
+      badan(id,'tangan_'+k,bola(H*.036,w,p_.x+arah.x*H*.03,p_.y+arah.y*H*.03,p_.z+arah.z*H*.03,1,1.15,1))}};
+  const telinga=(id,x,buat)=>{const isi=[];for(const q of [-1,1]){const g=buat(q);g.position.set(TX+q*x,atas_(TX+q*x,TZ)-H*.006,TZ);isi.push(g)}
+    const busur=[];for(let i=0;i<9;i++){const u=i/8*2-1,px=TX+u*x*1.25;busur.push(new T.Vector3(px,atas_(px,TZ)+H*.004,TZ))}
+    isi.push(M(new T.TubeGeometry(new T.CatmullRomCurve3(busur),30,H*.007,8),'#8a5a6a'));return isi};
+  const ekor=(id,titik,r0,r1,w,duri)=>{const g=new T.Group(),k=new T.CatmullRomCurve3(titik),o0=titik[0];for(let i=0;i<=14;i++){const t=i/14,p_=k.getPoint(t).sub(o0),r=r0+(r1-r0)*t;g.add(bola(r,w,p_.x,p_.y,p_.z));
+      if(duri&&i%3===1){const c=M(new T.ConeGeometry(r*.45,r*.9,8),duri,p_.x,p_.y+r*1.05,p_.z);g.add(c)}}
+    g.position.copy(o0);scene.add(g);g.updateMatrixWorld(true);bone.pinggul.attach(g);g.visible=false;(kostumBadan[id]||(kostumBadan[id]=[])).push(g);ekorGoyang.push(g)};
+  const V=(x,y,z)=>new T.Vector3(x,y,z),yE=pinggang.y+H*.02,zE=belakang-H*.01;
+
+  /* kelinci */
+  kepala_('kelinci',...telinga('kelinci',RX*.45,q=>{const g=new T.Group(),a=M(new T.CapsuleGeometry(H*.032,H*.13,6,16),'#fbf4f6',0,H*.095,0),b=M(new T.CapsuleGeometry(H*.016,H*.1,6,12),'#ff9ec4',0,H*.095,H*.026);a.scale.z=.55;b.scale.z=.4;g.add(a,b);g.rotation.z=-q*.2;return g}));
+  perut('kelinci','#ffd9e6');sarung('kelinci','#fbf4f6');badan('kelinci','pinggul',bola(H*.05,'#ffffff',0,yE,zE-H*.02));
+  /* panda */
+  kepala_('panda',...telinga('panda',RX*.68,()=>{const g=new T.Group();g.add(bola(H*.052,'#2a2a30',0,H*.035,0,1,1,.6),bola(H*.025,'#6b6b75',0,H*.033,H*.025,1,1,.45));return g}));
+  sarung('panda','#2a2a30');badan('panda','pinggul',bola(H*.038,'#2a2a30',0,yE,zE-H*.015));
+  /* dino: duri di kepala dan punggung, ekor panjang */
+  {const isi=[];for(let i=0;i<6;i++){const u=i/5,z=TZ+RZ*(.55-u*1.35),y=atas_(TX,z),c=M(new T.ConeGeometry(H*.028,H*.06*(1-abs(u-.4)*.6),10),'#ffb53a',TX,y+H*.022,z);c.rotation.x=-u*.9;c.scale.x=.5;isi.push(c)}
+    for(const q of [-1,1]){const x=TX+q*RX*.4,z=TZ+RZ*.45,y=atas_(x,z);isi.push(bola(H*.032,'#62c46b',x,y+H*.018,z),bola(H*.02,'#ffffff',x,y+H*.022,z+H*.022),bola(H*.01,'#22262b',x,y+H*.022,z+H*.041))}kepala_('dino',...isi)}
+  perut('dino','#fff0a8');sarung('dino','#62c46b');
+  for(let i=0;i<3;i++){const c=M(new T.ConeGeometry(H*.028,H*.055,10),'#ffb53a',0,H*(.57-i*.065),belakang-H*.022);c.rotation.x=-PI/2;c.scale.x=.5;badan('dino','dada',c)}
+  ekor('dino',[V(0,yE,zE),V(0,H*.2,zE-H*.14),V(H*.08,H*.075,zE-H*.2),V(H*.22,H*.055,zE-H*.14)],H*.062,H*.012,'#62c46b','#ffb53a');
+  /* lebah: antena, sayap, ekor bergaris */
+  kepala_('lebah',...telinga('lebah',RX*.4,q=>{const g=new T.Group(),t=M(new T.CylinderGeometry(H*.005,H*.005,H*.11,8),'#2a2a30',q*H*.012,H*.055,0);t.rotation.z=-q*.22;g.add(t,bola(H*.026,'#ffd21f',q*H*.026,H*.115,0));return g}));
+  badan('lebah','pinggul',bola(H*.072,'#ffd21f',0,yE-H*.02,zE-H*.05,1,1,1.15),(()=>{const c=M(new T.TorusGeometry(H*.066,H*.014,8,32),'#2a2a30',0,yE-H*.02,zE-H*.06);return c})(),(()=>{const c=M(new T.ConeGeometry(H*.022,H*.05,12),'#2a2a30',0,yE-H*.02,zE-H*.155);c.rotation.x=-PI/2;return c})());
+  /* topi seragam: dudukannya di garis dahi */
+  const tinggiT=PUNCAK-garisDahi,kubah_=(w,besar,tg,y)=>{const m=M(new T.SphereGeometry(1,32,16,0,PI*2,0,PI/2),w,TX,y,TZ);m.scale.set(RX*besar,tg,RZ*besar);return m};
+  const lencana_=(x,y,z,r)=>{const s_=new T.Shape();for(let i=0;i<10;i++){const a=i*PI/5+PI/2,q=r*(i%2?.5:1);s_[i?'lineTo':'moveTo'](Math.cos(a)*q,sin(a)*q)}return M(new T.ExtrudeGeometry(s_,{depth:H*.008,bevelEnabled:false}),'#f6c445',x,y,z,{metalness:.5,roughness:.3})};
+  const lidah=(w,y,besar)=>{const m=M(new T.CylinderGeometry(RX*.82*besar,RX*.82*besar,H*.012,32,1,false,-PI/2,PI),w,TX,y,TZ+RZ*.82);m.scale.z=.6;m.rotation.x=.16;return m};
+  const sabuk_=(id,w)=>{const rx=H*.128;const m=M(new T.TorusGeometry(1,.09,8,48),w,0,pinggang.y+H*.075,pinggang.z);m.rotation.x=PI/2;m.scale.set(rx,(depan-belakang)/2+H*.012,H*.13);badan(id,'pinggul',m,M(new T.BoxGeometry(H*.05,H*.035,H*.015),'#f6c445',0,pinggang.y+H*.075,pinggang.z+(depan-belakang)/2+H*.028))};
+  { const y=garisDahi+H*.012,atas=M(new T.CylinderGeometry(1.16,1,1,32),'#1f2f55',TX,y+tinggiT*.55,TZ);atas.scale.set(RX*1.02,tinggiT*1.0,RZ*1.02);
+    const pita_=M(new T.CylinderGeometry(1.02,1.02,1,32,1,true),'#f6c445',TX,y+tinggiT*.14,TZ);pita_.scale.set(RX*1.03,H*.022,RZ*1.03);
+    kepala_('polisi',atas,pita_,lidah('#14161c',y,1),lencana_(TX,y+tinggiT*.6,TZ+RZ*1.1,H*.036))}
+  badan('polisi','dada',lencana_(H*.058,H*.565,depan+H*.004,H*.03),M(new T.TorusGeometry(H*.052,H*.004,8,32,PI),'#ffffff',0,H*.62,depan-H*.012));
+  badan('polisi','dada',bola(H*.018,'#c9d3da',0,H*.555,depan+H*.012));sabuk_('polisi','#14161c');
+  { const y=garisDahi+H*.008;kepala_('pemadam',kubah_('#e23b32',1.14,tinggiT+H*.045,y),(()=>{const m=M(new T.TorusGeometry(1,.075,10,48),'#c92f28',TX,y,TZ);m.rotation.x=PI/2;m.scale.set(RX*1.18,RZ*1.18,H*.2);return m})(),
+      lidah('#c92f28',y,1.15),(()=>{const m=M(new T.TorusGeometry(1,.055,8,32,PI),'#ffd21f',TX,y,TZ);m.rotation.y=PI/2;m.scale.set(RZ*1.16,tinggiT+H*.052,H*.2);return m})(),lencana_(TX,y+tinggiT*.55,TZ+RZ*1.12,H*.042))}
+  sabuk_('pemadam','#2a2a30');badan('pemadam','dada',lencana_(H*.055,H*.565,depan+H*.004,H*.024));
+  { const y=garisDahi+H*.004,pipa_=M(new T.CylinderGeometry(1,.96,1,32),'#ffffff',TX,y+H*.04,TZ);pipa_.scale.set(RX*1.08,H*.09,RZ*1.08);const isi=[pipa_];
+    for(let i=0;i<7;i++){const a=i/7*PI*2;isi.push(bola(RX*.52,'#ffffff',TX+sin(a)*RX*.68,y+H*.125,TZ+Math.cos(a)*RZ*.68,1,.85,RZ/RX))}isi.push(bola(RX*.65,'#ffffff',TX,y+H*.15,TZ,1,.8,RZ/RX));kepala_('koki',...isi)}
+  {const sy=M(new T.ConeGeometry(H*.05,H*.075,3),'#e23b32',0,H*.6,depan+H*.002);sy.rotation.set(PI,PI,0);sy.scale.z=.3;badan('koki','dada',sy)}
+  badan('koki','perut',M(new RoundedBoxGeometry(H*.13,H*.14,H*.012,4,H*.05),'#ff8fab',0,H*.4,depan+H*.012),M(new RoundedBoxGeometry(H*.065,H*.04,H*.008,2,H*.01),'#ffffff',0,H*.385,depan+H*.024))}
+function pasangKostum(b){for(const [id,l] of Object.entries(kostumBadan))for(const g of l)g.visible=b.id===id;
+  if(b.id==='lebah'){sayap.visible=true;bahanSayap.color.set('#e9fbff')}}
 /* bagian yang menempel di kepala disembunyikan saat mandi dan berbaring */
 let rupaKini=null,topiHujan=null;
-function hiasKepala(){const b=rupaKini||bajuKini(),lepas=rebah||aksi==='mandi';tudung.visible=false;if(!topiHujan&&pasangan.topi){topiHujan=pasangan.topi.clone();const kuning=new T.MeshStandardMaterial({color:'#ffd21f',roughness:.35}),jingga=new T.MeshStandardMaterial({color:'#f0a81c',roughness:.4});let n=0;topiHujan.traverse(o=>{if(o.isMesh)o.material=n++===1?jingga:kuning});pasangan.topi.parent.add(topiHujan)}if(topiHujan)topiHujan.visible=!!b.tudung&&!lepas;helm.visible=!!b.helm&&!lepas;for(const [n,o] of Object.entries(hiasan))o.visible=!!b.gaun&&b.gaun.kepala===n&&!lepas&&!S.pakai.some(x=>TUTUPCEPOL.includes(x));return !!b.tudung||!!b.helm||!!b.gaun}
+function hiasKepala(){const b=rupaKini||bajuKini(),lepas=rebah||aksi==='mandi';tudung.visible=false;if(!topiHujan&&pasangan.topi){topiHujan=pasangan.topi.clone();const kuning=new T.MeshStandardMaterial({color:'#ffd21f',roughness:.35}),jingga=new T.MeshStandardMaterial({color:'#f0a81c',roughness:.4});let n=0;topiHujan.traverse(o=>{if(o.isMesh)o.material=n++===1?jingga:kuning});pasangan.topi.parent.add(topiHujan)}if(topiHujan)topiHujan.visible=!!b.tudung&&!lepas;helm.visible=!!b.helm&&!lepas;for(const [n,o] of Object.entries(hiasan))o.visible=!!b.gaun&&b.gaun.kepala===n&&!lepas&&!S.pakai.some(x=>TUTUPCEPOL.includes(x));{const tutup_=!lepas&&!S.pakai.some(x=>TUTUPCEPOL.includes(x));for(const [id,o] of Object.entries(kostumKepala))o.visible=b.id===id&&tutup_}
+  return !!b.tudung||!!b.helm||!!b.gaun||!!b.topi}
 function rupa(b){rupaKini=b;const asli_=b.id==='kaus';
   for(const [n,w] of [['Kaus',b.lg],['Celana',b.cl],['Sepatu',b.sp]]){const m=mats[n];if(!m)continue;if(asli_){m.map=asal[n].map;m.color.copy(asal[n].c)}else if(n==='Kaus'){m.map=kain(b);m.color.set('#fff')}else{m.map=null;m.color.set(w)}m.needsUpdate=true}
   bahanKain.map=asli_?null:mats.Kaus.map;bahanKain.color.set('#fff');bahanKain.needsUpdate=true;
+  if(b.lengan){bahanKain.map=null;bahanKain.color.set(b.lengan)}
   for(const m of lenganPanjang)m.visible=!!b.panjang;rok.visible=!!b.rok;if(b.cl)bahanRok.color.set(b.cl);tali.visible=tas.visible=!!b.tas;if(b.tas)bahanTas.color.set(b.tas);
   /* mantel pendek selutut; kain kebaya sampai mata kaki */
   if(b.mantel){const bawah=H*.2,atas_=rokAsal.y+rokAsal.sy*H*.29;rok.position.y=bawah;rok.scale.set(rokAsal.sx*1.42,(atas_-bawah)/(H*.29),rokAsal.sz*1.5)}
   else{rok.position.y=rokAsal.y;rok.scale.set(rokAsal.sx,rokAsal.sy,rokAsal.sz)}
-  ikat.visible=!!b.ikat;if(b.ikat)bahanIkat.color.set(b.ikat);stetos.visible=!!b.stetos;ransel.visible=!!b.ransel;if(b.tudung)bahanTudung.color.set(b.tudung);pasangGaun(b);hiasKepala();pasangAks()}
+  ikat.visible=!!b.ikat;if(b.ikat)bahanIkat.color.set(b.ikat);stetos.visible=!!b.stetos;ransel.visible=!!b.ransel;if(b.tudung)bahanTudung.color.set(b.tudung);pasangGaun(b);pasangKostum(b);hiasKepala();pasangAks()}
 function pakai(id){clearTimeout(tJubah);S.bajuId=id;rupa(bajuKini())}
 let tJubah=0;
 const rupaSementara=id=>rupa(BAJU.find(x=>x.id===id));
 function beliBaju(id){if(!bangun())return;audio();const b=BAJU.find(x=>x.id===id);
-  pakai(id);hud();bergaya();say(b.n+' ini bagus tidak?');hambur(['✨','💖','⭐'],14,'badan',.1);isi()}
+  pakai(id);hud();bergaya(b);say(b.kata||b.n+' ini bagus tidak?',b.kata?3200:undefined);hambur(['✨','💖','⭐'],14,'badan',.1);isi()}
 /* lemari: gambar besar, sekali ketuk langsung dipakai */
 function bukaLemari(){if(main||!bangun())return;audio();
   const tbl=(id,gambar,nama,aktif)=>`<button data-baju="${id}" aria-pressed="${aktif}">${gambar}<span>${nama}</span></button>`;
-  lembar(`<h2>Lemari Rayya</h2><div class="lemari">${['mawar','laut','bintang','peri','balet','pelangi','kebun','kaus','kebaya','batik','piyama','hujan','dokter','astronot'].map(id=>tbl(id,`<img src="ikon/baju_${id}.png" alt="">`,BAJU.find(b=>b.id===id).n,S.bajuId===id)).join('')}${AKSESORI.filter(a=>['topi','kacamata','mahkota'].includes(a[0])).map(([id,ikon,n])=>tbl('aks:'+id,`<b>${ikon}</b>`,n,S.pakai.includes(id))).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  const baju_=ids=>ids.map(id=>tbl(id,`<img src="ikon/baju_${id}.png" alt="">`,BAJU.find(b=>b.id===id).n,S.bajuId===id)).join(''),kel=(judul,isi_)=>`<h3>${judul}</h3><div class="lemari">${isi_}</div>`;
+  lembar(`<h2>Lemari Rayya</h2>${kel('🐾 Binatang',baju_(['kelinci','panda','dino','lebah']))}${kel('🚒 Cita-cita',baju_(['polisi','pemadam','koki','dokter','astronot']))}${kel('👑 Gaun',baju_(['mawar','laut','bintang','peri','balet','pelangi','kebun']))}${kel('👕 Sehari-hari',baju_(['kaus','kebaya','batik','piyama','hujan']))}${kel('🎀 Aksesori',AKSESORI.filter(a=>['topi','kacamata','mahkota'].includes(a[0])).map(([id,ikon,n])=>tbl('aks:'+id,`<b>${ikon}</b>`,n,S.pakai.includes(id))).join(''))}<button class="besar" data-x>Tutup</button>`);
   const isiL=$('isiLembar');isiL.querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true};
   for(const x of isiL.querySelectorAll('[data-baju]'))x.onclick=()=>{$('lembar').hidden=true;const id=x.dataset.baju;if(id.startsWith('aks:'))beliAks(id.slice(4));else beliBaju(id)}}
 pakai(S.bajuId);
@@ -1637,12 +1718,15 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
     q.aLx=q.aRx=.35*e;q.aLz=.12*e;q.aRz=-.12*e;q.y+=.008*H*e}
   if(aksi==='gaya'){ceria=true;const u=tAksi,k=halus(max(0,min(1,(u-1.35)/.45,(dAksi-u)*3)));
     q.ry=halus(min(1,u/1.4))*PI*2;const buka_=lonceng(u/1.5);q.aRz=.9*buka_;q.aLz=-.9*buka_;
-    if(gayaKe===0){ /* memberi hormat seperti putri */
-      q.aRz+=.75*k;q.aLz-=.75*k;q.lL=.3*k;q.pLx=-.14*k;q.kz=.2*k;q.kx=.08*k;q.bz=-.07*k;rasa=k>.3?'senang':''}
-    else if(gayaKe===1){ /* tangan di pipi */
-      q.aLx=q.aRx=-.85*k;q.aLz+=.16*k;q.aRz-=.16*k;q.sLx=-2.1*k;q.sRx=-2.1*k;q.sLz=.45*k;q.sRz=-.45*k;q.kz=-.22*k;q.bz=.08*k;q.x=sin(u*4)*.012*H*k;rasa=k>.3?'gemas':''}
-    else{ /* melambai tinggi sambil miring */
-      q.aRz+=2.3*k;q.sRz=(.4+sin(u*11)*.4)*k;q.aLz-=.35*k;q.bz=.1*k;q.kz=-.14*k;q.y+=abs(sin(u*6))*.01*H*k;rasa=k>.3?'girang':''}}
+    const g_=gayaKhas,h=k>.3;
+    if(g_==='hormat_putri'){q.aRz+=.75*k;q.aLz-=.75*k;q.lL=.3*k;q.pLx=-.14*k;q.kz=.2*k;q.kx=.08*k;q.bz=-.07*k;rasa=h?'senang':''}
+    else if(g_==='pipi'){q.aLx=q.aRx=-.85*k;q.aLz+=.16*k;q.aRz-=.16*k;q.sLx=-2.1*k;q.sRx=-2.1*k;q.sLz=.45*k;q.sRz=-.45*k;q.kz=-.22*k;q.bz=.08*k;q.x=sin(u*4)*.012*H*k;rasa=h?'gemas':''}
+    else if(g_==='lompat'){const l=abs(sin(u*7.5));q.y+=l*.07*H*k;q.aLx=q.aRx=-.9*k;q.sLx=-1.7*k;q.sRx=-1.7*k;q.lL=q.lR=(1-l)*.3*k;q.kz=sin(u*3.7)*.14*k;rasa=h?'girang':''}
+    else if(g_==='aum'){const g2=sin(u*14);q.aLz-=(1.15+g2*.12)*k;q.aRz+=(1.15-g2*.12)*k;q.sLz=-1.3*k;q.sRz=1.3*k;q.bx=.12*k;q.x=sin(u*5)*.02*H*k;q.bz=sin(u*5)*.1*k;rasa=h?'wow':''}
+    else if(g_==='cakar'){const g2=sin(u*9);q.aLx=(-.7-g2*.25)*k;q.aRx=(-.7+g2*.25)*k;q.sLx=-1.6*k;q.sRx=-1.6*k;q.kz=sin(u*4.5)*.2*k;q.bz=-sin(u*4.5)*.08*k;rasa=h?'gemas':''}
+    else if(g_==='terbang'){const g2=sin(u*13);q.aLz-=(.9+g2*.45)*k;q.aRz+=(.9+g2*.45)*k;q.y+=(.035+sin(u*6.5)*.012)*H*k;q.x=sin(u*3)*.03*H*k;q.bz=sin(u*3)*.1*k;rasa=h?'senang':''}
+    else if(g_==='hormat'){q.aRz+=1.5*k;q.sRz=2.15*k;q.sRx=-.3*k;q.kz=-.04*k;q.aLz+=.03*k;rasa=h?'semangat':''}
+    else{q.aRz+=2.3*k;q.sRz=(.4+sin(u*11)*.4)*k;q.aLz-=.35*k;q.bz=.1*k;q.kz=-.14*k;q.y+=abs(sin(u*6))*.01*H*k;rasa=h?'girang':''}}
   if(aksi==='lambai'){ceria=true;q.aRz=2.45*e;q.sRx=0;q.sRz=(.45+sin(t*10)*.45)*e;q.kz=-.1*e;q.bz=.06*e;q.aLz=-.12*e;q.y+=abs(sin(t*5))*.008*H*e}
   if(aksi==='geli'){rasa='tawa';ceria=true;
     /* denyut tawa membulat dan goyangan bergelombang: pinggul, lalu dada, kepala, lengan */

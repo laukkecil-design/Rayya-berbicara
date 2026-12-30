@@ -97,12 +97,15 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
     q.aLx=q.aRx=.35*e;q.aLz=.12*e;q.aRz=-.12*e;q.y+=.008*H*e}
   if(aksi==='gaya'){ceria=true;const u=tAksi,k=halus(max(0,min(1,(u-1.35)/.45,(dAksi-u)*3)));
     q.ry=halus(min(1,u/1.4))*PI*2;const buka_=lonceng(u/1.5);q.aRz=.9*buka_;q.aLz=-.9*buka_;
-    if(gayaKe===0){ /* memberi hormat seperti putri */
-      q.aRz+=.75*k;q.aLz-=.75*k;q.lL=.3*k;q.pLx=-.14*k;q.kz=.2*k;q.kx=.08*k;q.bz=-.07*k;rasa=k>.3?'senang':''}
-    else if(gayaKe===1){ /* tangan di pipi */
-      q.aLx=q.aRx=-.85*k;q.aLz+=.16*k;q.aRz-=.16*k;q.sLx=-2.1*k;q.sRx=-2.1*k;q.sLz=.45*k;q.sRz=-.45*k;q.kz=-.22*k;q.bz=.08*k;q.x=sin(u*4)*.012*H*k;rasa=k>.3?'gemas':''}
-    else{ /* melambai tinggi sambil miring */
-      q.aRz+=2.3*k;q.sRz=(.4+sin(u*11)*.4)*k;q.aLz-=.35*k;q.bz=.1*k;q.kz=-.14*k;q.y+=abs(sin(u*6))*.01*H*k;rasa=k>.3?'girang':''}}
+    const g_=gayaKhas,h=k>.3;
+    if(g_==='hormat_putri'){q.aRz+=.75*k;q.aLz-=.75*k;q.lL=.3*k;q.pLx=-.14*k;q.kz=.2*k;q.kx=.08*k;q.bz=-.07*k;rasa=h?'senang':''}
+    else if(g_==='pipi'){q.aLx=q.aRx=-.85*k;q.aLz+=.16*k;q.aRz-=.16*k;q.sLx=-2.1*k;q.sRx=-2.1*k;q.sLz=.45*k;q.sRz=-.45*k;q.kz=-.22*k;q.bz=.08*k;q.x=sin(u*4)*.012*H*k;rasa=h?'gemas':''}
+    else if(g_==='lompat'){const l=abs(sin(u*7.5));q.y+=l*.07*H*k;q.aLx=q.aRx=-.9*k;q.sLx=-1.7*k;q.sRx=-1.7*k;q.lL=q.lR=(1-l)*.3*k;q.kz=sin(u*3.7)*.14*k;rasa=h?'girang':''}
+    else if(g_==='aum'){const g2=sin(u*14);q.aLz-=(1.15+g2*.12)*k;q.aRz+=(1.15-g2*.12)*k;q.sLz=-1.3*k;q.sRz=1.3*k;q.bx=.12*k;q.x=sin(u*5)*.02*H*k;q.bz=sin(u*5)*.1*k;rasa=h?'wow':''}
+    else if(g_==='cakar'){const g2=sin(u*9);q.aLx=(-.7-g2*.25)*k;q.aRx=(-.7+g2*.25)*k;q.sLx=-1.6*k;q.sRx=-1.6*k;q.kz=sin(u*4.5)*.2*k;q.bz=-sin(u*4.5)*.08*k;rasa=h?'gemas':''}
+    else if(g_==='terbang'){const g2=sin(u*13);q.aLz-=(.9+g2*.45)*k;q.aRz+=(.9+g2*.45)*k;q.y+=(.035+sin(u*6.5)*.012)*H*k;q.x=sin(u*3)*.03*H*k;q.bz=sin(u*3)*.1*k;rasa=h?'senang':''}
+    else if(g_==='hormat'){q.aRz+=1.5*k;q.sRz=2.15*k;q.sRx=-.3*k;q.kz=-.04*k;q.aLz+=.03*k;rasa=h?'semangat':''}
+    else{q.aRz+=2.3*k;q.sRz=(.4+sin(u*11)*.4)*k;q.aLz-=.35*k;q.bz=.1*k;q.kz=-.14*k;q.y+=abs(sin(u*6))*.01*H*k;rasa=h?'girang':''}}
   if(aksi==='lambai'){ceria=true;q.aRz=2.45*e;q.sRx=0;q.sRz=(.45+sin(t*10)*.45)*e;q.kz=-.1*e;q.bz=.06*e;q.aLz=-.12*e;q.y+=abs(sin(t*5))*.008*H*e}
   if(aksi==='geli'){rasa='tawa';ceria=true;
     /* denyut tawa membulat dan goyangan bergelombang: pinggul, lalu dada, kepala, lengan */
