@@ -71,6 +71,7 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
   const dt=min(.05,(now-lalu)/1000);lalu=now;const t=now/1000;
   if(aksi){tAksi+=dt;if(tAksi>=dAksi){if(aksi==='mandi'){busa.clear();rupaSementara('jubah');clearTimeout(tJubah);tJubah=setTimeout(()=>{if(!tidur)rupa(bajuKini())},15000);ubah({bersih:100,senang:4});say('Sudah bersih!');catatMisi('mandi');hambur(['✨','🫧'],12,'badan',.1)}aksi=null}}
   if(main)main.tick(now,dt);
+  if(aksi==='mandi')tahapMandi(tAksi/dAksi);
   const p=aksi?tAksi/dAksi:0,e=aksi?halus(min(1,tAksi*3.5,(dAksi-tAksi)*3.5)):0;
   const napas=sin(t*2.1),geser=sin(t*.8)+sin(t*.37)*.5;
   const q={z:0,dx:napas*.012,dy:0,dz:0,gy:0,gz:0,kx:napas*.012+sin(t*.53)*.025,ky:sin(t*.43)*.09+sin(t*.17)*.06,kz:-geser*.022,bx:napas*.014,by:sin(t*.31)*.04,bz:geser*.022,
@@ -174,7 +175,7 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
       q.aLz=c(-2.05,-.2)*e+ay;q.sLx=c(0,-1.2)*e;q.aLx=c(0,-1.45)*e;q.sLz=c(0,1.3)*e;
       q.kx=(.32+k2(.8)*.06)*e*abs(d);q.ky=-d*.45*e;q.kz=d*.22*e;q.dz=-d*.14*e;q.bz=-d*.07*e;q.gz=d*.12*e;q.x=-d*.035*H*e;q.pLz=-.17*e;q.pRz=.17*e;q.lL=(.14+pantul*.18+max(0,d)*.25)*e;q.lR=(.14+pantul*.18+max(0,-d)*.25)*e;q.pLx=-q.lL*.45;q.pRx=-q.lR*.45}}
   if(tidur){pejam=true;ceria=false;m=0;for(const k in q)q[k]=0;q.kx=sin(t*1.3)*.025;q.kz=rebah?0:.12;q.aLz=-.02;q.aRz=.02;
-    ubah.z=(ubah.z||0)+dt;if(ubah.z>1){ubah.z=0;ubah({energi:8});terbang('💤',stage.clientWidth*.22,stage.clientHeight*.4,stage.clientWidth*.34,stage.clientHeight*.2,1600)}}
+    ubah.z=(ubah.z||0)+dt;if(ubah.z>1){ubah.z=0;ubah({energi:2}); /* tidur sampai segar kira-kira setengah menit */terbang('💤',stage.clientWidth*.22,stage.clientHeight*.4,stage.clientWidth*.34,stage.clientHeight*.2,1600)}}
   if(gaya()!==gayaLalu){gayaLalu=gaya();if(gayaLalu>=0){say(GAYA[gayaLalu][0]);hambur([GAYA[gayaLalu][1],'🎵'],6,'kepala',.1);if(gayaLalu===0)for(let i=0;i<4;i++)nada(420,820,.12,i*.3,'sine',.3)}}
   /* pegas: tiap sendi mengejar sasaran dengan kecepatan sendiri (pinggul dulu, lalu dada, kepala, siku) */
   if(rebah!==pegasRebah){pegasRebah=rebah;for(const k in q){posP[k]=q[k];vel[k]=0}}
@@ -199,8 +200,8 @@ R.setAnimationLoop(now=>{pantauMutu(now);urusIringan();
     const duduk=false;let tapakY=q.y;
     if(!duduk){tokoh.updateMatrixWorld(true);let rendah=1e9;for(const [b,p] of tapak)rendah=min(rendah,vP.copy(p).applyMatrix4(b.matrixWorld).y);tapakY=-rendah+max(0,q.y)}
     lantaiHalus+=(tapakY-lantaiHalus)*min(1,dt*30);tokoh.position.y=lantaiHalus;if(putarTopi)putarTopi.rotation.y=t*9;}
-  air.visible=aksi==='mandi';if(air.visible)for(const d of air.children){const u=d.userData,k=(u.f+t*1.6)%1;d.position.set(H*(.12+u.x*(.1+k*.28)),H*(1.07-k*.68),H*(-.08+k*(.1+u.z*.2)))}
-  for(const o of busa.children){const u=o.userData;o.position.set(u.x+sin(t*3+u.f)*.02,u.y+((t*.12+u.f*.1)%.14),u.z);o.scale.setScalar(u.r*min(1,tAksi*2)*min(1,(1-p)*4))}
+  air.visible=aksi==='mandi'&&tAksi>dAksi*.6; /* pancuran menyala saat membilas */if(air.visible)for(const d of air.children){const u=d.userData,k=(u.f+t*1.6)%1;d.position.set(H*(.12+u.x*(.1+k*.28)),H*(1.07-k*.68),H*(-.08+k*(.1+u.z*.2)))}
+  for(const o of busa.children){const u=o.userData;o.position.set(u.x+sin(t*3+u.f)*.02,u.y+((t*.12+u.f*.1)%.14),u.z);o.scale.setScalar(u.r*min(1,tAksi*2)*min(1,(1-p)*(aksi==='mandi'?2.8:4)))}
   jambul.visible=aksi==='mandi'&&tAksi>.4;
   if(bak.visible){bebek.position.y=H*(.435+sin(t*2.2)*.008);bebek.rotation.z=sin(t*1.7)*.07}
   if(ranjang.visible){lipatan.scale.z=selimut.scale.z;kerlip.forEach((k_,i)=>k_.material.opacity=.55+.45*sin(t*1.6+i*1.9))}

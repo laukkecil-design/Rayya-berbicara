@@ -4,7 +4,8 @@ const INGIN={makan:['apel','dapur','Aku lapar'],mandi:['mandi','mandi','Aku mau 
 const STIKER=['🐱','🐰','🐼','🦊','🐸','🦋','🐯','🐨','🐷','🐵','🦄','🐢','🍓','🌈','⭐','🚲','🎈','🌻','🍭','🚀','🐬','🐝','🎸','👑'];
 let ingin=null,tIngin=0;
 const gelembung_=$('ingin');
-function inginBaru(){const k=Object.keys(INGIN).filter(x=>x!==S.inginLalu);
+function inginBaru(){/* mandi dan tidur hanya diminta kalau memang sudah perlu */
+  const k=Object.keys(INGIN).filter(x=>x!==S.inginLalu&&(x!=='mandi'||S.bersih<75)&&(x!=='tidur'||S.energi<60));
   const butuh=S.kenyang<50?'makan':S.bersih<50?'mandi':S.energi<30?'tidur':null;
   ingin=butuh&&butuh!==S.inginLalu?butuh:k[Math.random()*k.length|0];S.inginLalu=ingin;
   gelembung_.innerHTML=`<img src="ikon/${INGIN[ingin][0]}.png" alt="">`;gelembung_.setAttribute('aria-label',INGIN[ingin][2]);gelembung_.hidden=false;
@@ -19,12 +20,12 @@ function catatMisi(jenis){if(jenis!==ingin)return;ingin=null;gelembung_.hidden=t
     say('Horeee! Stiker baru!',2500);anime('terima');hambur(['⭐','🎉','💖'],16,'kepala');[523,659,784,1046,1318].forEach((f,i)=>nada(f,f,.2,i*.11,'triangle',.4));lencana()},1400)}
 /* gelembung mengikuti kepala; keinginan baru muncul setelah jeda */
 function gerakIngin(dt){if(!S.kenal||main||tidur||rebah||!$('lembar').hidden){gelembung_.style.visibility='hidden';return}
-  if(!ingin){if((tIngin+=dt)>6)inginBaru();return}
+  if(!ingin){if((tIngin+=dt)>25)inginBaru();return}
   const [x,y]=layar('kepala',.27);gelembung_.style.visibility=aksi?'hidden':'visible';
   gelembung_.style.transform=`translate(${max(84,min(stage.clientWidth-176,x+58))}px,${max(10,y-112)}px)`}
 function lencana(){$('nMisi').textContent=S.stiker||''}
 function bukaMisi(){audio();if(main)return;const n=S.stiker||0;
-  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 35</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
+  lembar(`<h2>Stikerku</h2><small style="opacity:.6">Versi 36</small>${(()=>{let d=[];try{d=JSON.parse(localStorage.getItem('rayya-galat')||'[]')}catch(x){}return d.length?`<small style="opacity:.7;text-align:left;word-break:break-word">Catatan galat (foto lalu kirim):<br>${d.map(x=>x.replace(/[<>&]/g,' ')).join('<br>')}</small>`:''})()}<div class="album">${STIKER.map((x,i)=>`<div class="${i<n?'ada':''}">${i<n?x:'?'}</div>`).join('')}</div><button class="besar" data-x>Tutup</button>`);
   if(siapBicara)ngomong(n?'Ini stikerku. Ada '+n+' stiker.':'Belum ada stiker. Penuhi permintaanku ya.');
   $('isiLembar').querySelector('[data-x]').onclick=()=>{$('lembar').hidden=true}}
 $('bMisi').onclick=bukaMisi;
@@ -232,7 +233,11 @@ const busa=new T.Group();scene.add(busa);const bahanGelembung=new T.SpriteMateri
 function mandi(){if(!bangun()||aksi==='mandi')return;audio();
   for(let i=0;i<34;i++){const sp=new T.Sprite(bahanGelembung),sisi=i%2?1:-1,tinggi=random();
     sp.userData={x:sisi*H*(.13+random()*.22+(tinggi>.55?.1:0)),y:H*(.42+tinggi*.6),z:H*(.14+random()*.1),r:H*(.035+random()*random()*.085),f:random()*6};busa.add(sp)}
-  mulai('mandi',4);say('Gosok gosok… wangi!');bunyiAir()}
+  mulai('mandi',LAMA_MANDI);say('Gosok gosok… wangi!');bunyiAir();tahap_=0}
+const LAMA_MANDI=15;let tahap_=0;
+/* tahapan mandi mengikuti waktu animasi, jadi tetap pas di HP yang lambat */
+function tahapMandi(p){if(tahap_===0&&p>.33){tahap_=1;say('Gosok tangan, gosok kaki…');hambur(['🫧'],8,'badan',0);nada(500,900,.2,0,'sine',.2)}
+  else if(tahap_===1&&p>.6){tahap_=2;say('Sekarang dibilas… byurr!');bunyiAir()}else if(tahap_===2&&p>.82){tahap_=3;bunyiAir()}}
 
 /* ---------- tidur ---------- */
 /* matikan lampu dulu, sesaat kemudian ranjang muncul dan Rayya berbaring */
